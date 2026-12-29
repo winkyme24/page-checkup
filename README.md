@@ -4,6 +4,8 @@
 
 Audit a real web page at phone and desktop widths and get a local report with screenshots, locations and suggested fixes.
 
+![Generated HTML report showing a low-contrast moment on the bundled bad page](docs/images/report.png)
+
 ## Install and run
 
 Use Node.js 22 or later. Clone this repository, open its folder and run:
@@ -20,13 +22,13 @@ macOS and Linux have not been verified yet.
 
 ## What it checks
 
-| Check | Evidence |
-| --- | --- |
-| Text contrast | Glyph and background pixels from several on-screen samples, including DOM text on a visual background. |
-| Phone overflow | Document width and a candidate element reaching the overflow edge. |
-| Pointer interaction | Repeatable browser hit tests and selected low-risk clicks. |
-| Keyboard interaction | Actual Tab navigation, visual focus comparison, and native disclosure activation with Enter and Space. |
-| Startup | Browser exceptions, resource 404s, and sampled blank or flat output. |
+| Check | Evidence | Bundled bad example |
+| --- | --- | --- |
+| Text contrast | Glyph and background pixels from several on-screen samples, including DOM text on a visual background. | ![Pale text over a pale canvas frame](docs/images/example-contrast.png) |
+| Phone overflow | Document width and a candidate element reaching the overflow edge. | ![A map legend clipped at the phone edge](docs/images/example-overflow.png) |
+| Pointer interaction | Repeatable browser hit tests and selected low-risk clicks. | ![A button under a layer that intercepts input](docs/images/example-pointer.png) |
+| Keyboard interaction | Actual Tab navigation, visual focus comparison, and native disclosure activation with Enter and Space. | ![A focused button without a visible indicator](docs/images/example-keyboard.png) |
+| Startup | Browser exceptions, resource 404s, and sampled blank or flat output. | ![A missing map pin image with HTTP 404 evidence](docs/images/example-startup.png) |
 
 The report distinguishes confirmed findings from findings that need review and shows the scope of each check.
 
@@ -37,6 +39,8 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 ## Validation
 
 On December 30, 2026, all five tests passed on Windows with Node.js 26.15.1. Four self-made pages cover a healthy page, the five deliberately broken checks, a modal and blank output. Reproduce the fixture run with `npm test` after installation.
+
+The English and Chinese quick-start commands also ran from separate fresh checkouts and generated reports.
 
 ## Limits
 
