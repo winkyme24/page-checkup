@@ -41,7 +41,7 @@ export default {
     const second = await inspect(hitControls);
     const modalChanged = first.modal !== second.modal;
     note(second.controls.length ? 'partial' : 'skipped', 'pointerNote', {
-      sampledControls:second.controls.length, modal:second.modal,
+      sampledControls:second.controls.length, modalSelector:second.modal || undefined,
     });
     if (modalChanged || second.modal) note('partial','modal');
     if (modalChanged) return;
@@ -82,15 +82,33 @@ export default {
       }
     }
     if (safe.fragment) {
-      const before = await inspect(() => ({hash:location.hash,x:scrollX,y:scrollY,href:location.href}));
+      const fragmentState = () => inspect(({select},hash) => {
+        const target = document.getElementById(hash.slice(1));
+        const r = target?.getBoundingClientRect();
+        return {hash:location.hash,x:scrollX,y:scrollY,href:location.href,focus:select(document.activeElement),
+          offscreen:r && (r.top >= innerHeight || r.bottom <= 0), targetFocused:target?.contains(document.activeElement)};
+      },safe.fragment);
+      const moved = (initial, next) => initial.hash !== next.hash || initial.x !== next.x || initial.y !== next.y;
+      const before = await fragmentState();
       restrictInteraction();
       if (!await activate()) return;
       await new Promise(resolve => setTimeout(resolve,220));
       if (targetChanged()) { note('partial','failed'); return; }
-      const after = await inspect(() => ({hash:location.hash,x:scrollX,y:scrollY}));
-      note('partial','fragmentProbe',{fragment:safe.fragment, fragmentReached:after.hash===safe.fragment ||
-        before.x!==after.x || before.y!==after.y});
-      if (after.hash!==before.hash || before.x!==after.x || before.y!==after.y) {
+      const after = await fragmentState();
+      let final = after;
+      if (before.offscreen && after.offscreen && !moved(before,after) && !after.targetFocused && await activate()) {
+        await new Promise(resolve => setTimeout(resolve,360));
+        if (targetChanged()) { note('partial','failed'); return; }
+        final = await fragmentState();
+        if (final.offscreen && !final.targetFocused && !moved(after,final) && final.focus === after.focus) {
+          add({ code:'fragmentUnchanged', severity:'review', location:safe.location, rectangle:safe.rectangle,
+            fix:'fragmentFix', screenshot:await attach(await capture()),
+            evidence:{ control:safe.name, fragment:safe.fragment, attempts:2, fragmentReached:false } });
+        }
+      }
+      note('partial','fragmentProbe',{fragment:safe.fragment, fragmentReached:final.hash===safe.fragment ||
+        moved(before,final) || final.targetFocused || !final.offscreen});
+      if (moved(before,final)) {
         await inspect((_,state) => {
           if (location.hash!==state.hash) history.replaceState(history.state,'',state.href);
           scrollTo({left:state.x,top:state.y,behavior:'instant'});

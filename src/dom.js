@@ -46,6 +46,21 @@ export const domHelpers = () => {
       element.localName).replace(/\s+/g,' ').slice(0,140);
   }
   const consequential = /(?:pay|checkout|buy|purchase|delet|remov|submit|sign.?out|log.?out|unsubscribe|支付|付款|购买|删除|提交|退出|注销)/i;
+  const customButtonQuery = '[role=button],:not(a,button,input,select,textarea,summary,[contenteditable])[tabindex]';
+  function customButton(el) {
+    return el instanceof HTMLElement && el.matches(customButtonQuery) && !el.matches('button,input,summary');
+  }
+  function safeCustomState(el, trusted) {
+    if (!customButton(el) || !trusted.includes(select(el)) || !eligible(el) ||
+        el.closest('form,a,[contenteditable],label') ||
+        el.querySelector('form,a,button,input,select,textarea,[contenteditable]') ||
+        consequential.test([name(el),el.id,el.getAttribute('title'),el.getAttribute('aria-controls')].join(' '))) return null;
+    for (const attr of ['aria-pressed','aria-expanded']) {
+      const state = el.getAttribute(attr);
+      if (state === 'true' || state === 'false') return { attr, value:state };
+    }
+    return null;
+  }
   function disclosure(element) {
     return element instanceof HTMLElement && element.localName === 'summary' &&
       element.parentElement?.localName === 'details' &&
@@ -63,7 +78,8 @@ export const domHelpers = () => {
         !document.getElementById(url.hash.slice(1))) return null;
     return url.hash;
   }
-  return { rect, select, visible, onscreen, controlQuery, modal, eligible, name, disclosure, fragment };
+  return { rect, select, visible, onscreen, controlQuery, modal, eligible, name, disclosure, fragment,
+    customButtonQuery, customButton, safeCustomState };
 };
 
 export async function isolated(context, page) {

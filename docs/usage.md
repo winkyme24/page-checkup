@@ -21,6 +21,8 @@ node bin/page-checkup.js fixtures/good --lang zh --out checkup-zh
 
 Replace `fixtures/good` with a built folder containing `index.html` and its local assets. For a dev server or a site with server routes, pass its running HTTP URL in the same position. The loopback folder server reads files from the supplied folder, including same-folder assets. Use a new output directory for each run. Existing report files will cause an error.
 
+Default viewports are 390 × 844 for phone and 1366 × 768 for desktop.
+
 | File | Use |
 | --- | --- |
 | `report.html` | Open locally. Screenshots are embedded and it needs no server. |
@@ -45,6 +47,7 @@ The detector uses the 4.5:1 normal-text and 3:1 large-text thresholds as referen
   "lang": "en",
   "sampleTimesMs": [0, 400, 1200, 2400],
   "allowSoftwareWebGL": false,
+  "trustedKeyboardControls": [],
   "ignore": [
     {
       "check": "overflow",
@@ -59,6 +62,7 @@ The detector uses the 4.5:1 normal-text and 3:1 large-text thresholds as referen
 
 - `sampleTimesMs` accepts two to eight strictly increasing integers, from 0 through 12000. Capture and rendering can delay a requested sample.
 - Enable `allowSoftwareWebGL` only for trusted targets that need Chromium's lower-security SwiftShader fallback. Keep it off for arbitrary URLs.
+- For a trusted local folder, use `trustedKeyboardControls` to list up to 12 exact ID selectors such as `#preview-options`. Approve only controls you know change local display state, using `aria-pressed` or `aria-expanded` as an observable state. Tab must reach the control, and it must pass the tool's safety checks. Reports list each detected custom control and any activation keys still unverified.
 - Each ignore needs a `check` and a reason. Optional `code`, `viewport`, `location` and `severity` narrow the match using exact report values. The first matching rule wins. Ignored findings stay visible with their reason and are excluded from CI failures.
 
 ## CI
@@ -68,6 +72,8 @@ The detector uses the 4.5:1 normal-text and 3:1 large-text thresholds as referen
 | `0` | Run finished without any unignored confirmed findings. Review findings and coverage can still be present. |
 | `1` | Run finished with at least one unignored confirmed finding. |
 | `2` | Invalid input, a failed browser/report operation, or an incomplete check. Read coverage and the CLI error output. |
+
+The CLI and report summary name checks affected by loading or repeated browser dialogs. A page that is still loading when sampling finishes, or a critical interruption, exits with code 2. A page that finishes loading during sampling is reported with the affected checks. The interruption itself is a coverage warning.
 
 In CI, run the CLI after the site build and upload the report directory with an artifact step that runs even if the CLI fails. Keep artifacts private when pages have sensitive content. The project’s [test workflow](../.github/workflows/ci.yml) shows Chromium setup.
 

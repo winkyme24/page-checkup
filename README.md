@@ -2,7 +2,7 @@
 
 # page-checkup
 
-Audit a real web page at phone and desktop widths and get a local report with screenshots, locations and suggested fixes.
+Audit a real web page at 390 × 844 (phone) and 1366 × 768 (desktop) and get a local report with screenshots, locations and suggested fixes.
 
 ![Generated HTML report showing a low-contrast moment on the bundled bad page](docs/images/report.png)
 
@@ -27,7 +27,7 @@ macOS and Linux have not been verified yet.
 | Text contrast | Glyph and background pixels from several on-screen samples, including DOM text on a visual background. | ![Pale text over a pale canvas frame](docs/images/example-contrast.png) |
 | Phone overflow | Document width and a candidate element reaching the overflow edge. | ![A map legend clipped at the phone edge](docs/images/example-overflow.png) |
 | Pointer interaction | Repeatable browser hit tests and selected low-risk clicks. | ![A button under a layer that intercepts input](docs/images/example-pointer.png) |
-| Keyboard interaction | Actual Tab navigation, visual focus comparison, and native disclosure activation with Enter and Space. | ![A focused button without a visible indicator](docs/images/example-keyboard.png) |
+| Keyboard interaction | Tab navigation, visual focus comparison, and Enter and Space probes for native disclosures and opted-in local custom controls. | ![A focused button without a visible indicator](docs/images/example-keyboard.png) |
 | Startup | Browser exceptions, resource 404s, and sampled blank or flat output. | ![A missing map pin image with HTTP 404 evidence](docs/images/example-startup.png) |
 
 The report distinguishes confirmed findings from findings that need review and shows the scope of each check.
@@ -38,15 +38,17 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 
 ## Validation
 
-On December 30, 2026, all six tests passed on Windows with Node.js 26.15.1. Five self-made pages cover a healthy page, the five deliberately broken checks, a modal, blank output and a focused button behind an opaque notice. Reproduce the fixture run with `npm test` after installation.
+### Bundled fixtures
 
-The English and Chinese quick-start commands also ran from separate fresh checkouts and generated reports.
+Run `npm test` to reproduce the full per-check table. Each expected finding is matched by page, viewport, location and key where applicable. Loading and repeated-dialog tests are checked separately.
 
-On the same date, a Windows live run covered 20 interactive 3D pages and three conventional pages. All 23 completed both widths. One page needed a retry after an incomplete desktop run. The longest first attempt took 41.7 seconds, and the page that needed a retry took 65.7 seconds across both attempts. Times include report generation.
+### Independent blind test
 
-Manual review matched all 32 confirmed findings to visible evidence, with 0 false positives out of 32. Nine additional review findings were also corroborated. Most findings came from a shared page component, so the counts describe occurrences within this sample. Recall remains unmeasured.
+Astra tested commit `461ffd1` at the previous 1280 × 800 desktop size on 32 pages. The tool confirmed 15/28 expected findings and reached 25/28 when review items were included. There were 0 false positives among 15 confirmed findings. Independent retesting of the current revision is pending.
 
-To repeat the method, run the CLI with default configuration on authorized URLs. Review both widths, compare each confirmed finding to its screenshot and browser evidence, and divide the number of false positives by the number of confirmed findings. The exact fixture set ships with the repository. The live target list and site-specific evidence are kept privately.
+### Live pages
+
+The benchmark uses 20 interactive 3D pages and three conventional pages on Windows. To repeat the method, run the CLI with default configuration on authorized URLs, then review the images and evidence for each flagged location. The exact site sample and evidence are private. This method measures only the inspected sample.
 
 ## Limits
 
@@ -64,6 +66,6 @@ Audits sample a bounded part of the top document. Text drawn directly into canva
 
 ## Contribute
 
-See [contributing](CONTRIBUTING.md), [add a check](docs/checks.md) and the [changelog](CHANGELOG.md). Playwright is Apache-2.0 licensed and pngjs is MIT licensed. [Project mark](docs/images/logo.svg) · [Social preview](docs/images/social-preview.png)
+See [contributing](CONTRIBUTING.md), [add a check](docs/checks.md), the [changelog](CHANGELOG.md) and the [third-party notices](docs/third-party.md). [Project mark](docs/images/logo.svg) · [Social preview](docs/images/social-preview.png)
 
 [![MIT license](docs/images/mit-badge.svg)](LICENSE)

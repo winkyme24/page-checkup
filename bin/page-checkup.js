@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { configFor } from '../src/config.js';
 import { message } from '../src/messages.js';
 import { audit, exitCode } from '../src/audit.js';
-import { writeReport } from '../src/report.js';
+import { interruptionLines, writeReport } from '../src/report.js';
 
 const args = process.argv.slice(2);
 let lang = args.includes('--lang=zh') || args.some((arg,i) => arg === '--lang' && args[i+1] === 'zh') ? 'zh' : 'en';
@@ -26,7 +26,8 @@ try {
   settings = await configFor(values.config,values.lang);
   lang = settings.lang;
 } catch (error) {
-  console.error(message(lang,'invalid')+' · '+error.message);
+  const generic = lang === 'zh' && (error.code?.startsWith('ERR_PARSE_ARGS') || error instanceof SyntaxError);
+  console.error(message(lang,'invalid')+' · '+(generic ? message(lang,'help') : error.message));
   process.exit(2);
 }
 
@@ -34,6 +35,8 @@ try {
   const results = await audit(target,settings);
   await writeReport(out,results);
   console.log(message(lang,'saved')+' '+out);
+  const interruptions = interruptionLines(results.report);
+  if (interruptions.length) console.error(message(lang,'affectedChecks')+' · '+interruptions.join(' / '));
   process.exitCode = exitCode(results.report);
 } catch (error) {
   console.error(message(lang,'cliError')+' · '+error.message);

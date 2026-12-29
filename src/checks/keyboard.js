@@ -1,6 +1,7 @@
 import { decode, distance, pixelIndex, region } from '../pixels.js';
 
-function controls({select, rect, onscreen, controlQuery, modal, eligible, name, disclosure}, onlyActive) {
+function controls({select, rect, onscreen, controlQuery, modal, eligible, name, disclosure,
+  customButtonQuery, customButton, safeCustomState}, {onlyActive,trusted}) {
   const activeModal = modal();
   const active = document.activeElement;
   if (onlyActive) {
@@ -25,12 +26,13 @@ function controls({select, rect, onscreen, controlQuery, modal, eligible, name, 
         }
       }
     }
+    const safe = disclosure(el) && eligible(el,activeModal);
     return { location:select(el), rectangle:r, scrollX, scrollY,
-      name:name(el), blocker, safe:disclosure(el), open:disclosure(el) ? el.parentElement.open : undefined,
-      checkFocus:el.matches(controlQuery) && eligible(el,activeModal) && onscreen(r) };
+      name:name(el), blocker, safe, state:safe ? {attr:'open',value:el.parentElement.open} : safeCustomState(el,trusted),
+      checkFocus:(el.matches(controlQuery) || Boolean(safeCustomState(el,trusted))) && eligible(el,activeModal) && onscreen(r) };
   }
   const managed = '[role=tablist],[role=menu],[role=menubar],[role=listbox],[role=toolbar],[role=grid],[role=tree],[role=radiogroup],[aria-activedescendant]';
-  return [...document.querySelectorAll(controlQuery)].filter(el =>
+  const excluded = [...document.querySelectorAll(controlQuery)].filter(el =>
     el.matches('button[tabindex],a[href][tabindex],summary[tabindex],input[type=button][tabindex],[role=button],[role=link]') &&
     el.tabIndex < 0 && eligible(el,activeModal) && !el.closest(managed) &&
     !(el.localName === 'summary' && !disclosure(el)) &&
@@ -38,6 +40,10 @@ function controls({select, rect, onscreen, controlQuery, modal, eligible, name, 
       el.getBoundingClientRect().x + el.getBoundingClientRect().width/2,
       el.getBoundingClientRect().y + el.getBoundingClientRect().height/2))
   ).slice(0,12).map(el => ({ location:select(el), rectangle:rect(el), name:name(el), tabIndex:el.getAttribute('tabindex') }));
+  const custom = [...document.querySelectorAll(customButtonQuery)]
+    .filter(el => customButton(el) && eligible(el,null))
+    .map(el => ({location:select(el), name:name(el), optedIn:Boolean(safeCustomState(el,trusted))}));
+  return {excluded,custom};
 }
 
 function unchanged(before, after, bounds) {
@@ -58,60 +64,74 @@ function unchanged(before, after, bounds) {
 
 export default {
   id:'keyboard',
-  async run({ inspect, page, capture, attach, note, add, restrictInteraction, targetChanged }) {
-    const excluded = await inspect(controls,false);
+  async run({ inspect, page, capture, attach, note, add, viewport, config, localFixture, restrictInteraction, targetChanged }) {
+    const trusted = localFixture ? config.trustedKeyboardControls : [];
+    const active = () => inspect(controls,{onlyActive:true,trusted});
+    const {excluded,custom} = await inspect(controls,{onlyActive:false,trusted});
+    const keys = ['Enter','Space'];
+    const pending = new Map(custom.map(({optedIn,...item}) => [item.location,{
+      ...item,keys:[...keys],reason:optedIn?'activationNotReached':'activationUnsafe',
+    }]));
+    viewport.unverifiedKeys = [...pending.values()];
     const excludedEvidence = excluded.length ? await capture() : null;
     const visited = new Set();
     let checkedFocus = 0;
     let activations = 0;
-    let pendingSafe = null;
+    let nativeProbed = false;
     let previousFrame;
     restrictInteraction();
     for (let index = 0; index < 18; index++) {
-      const beforeState = await inspect(controls,true);
+      const beforeState = await active();
       const before = previousFrame ?? await capture();
       previousFrame = undefined;
       await page.keyboard.press('Tab');
       if (targetChanged()) break;
       await new Promise(resolve => setTimeout(resolve,100));
-      const focused = await inspect(controls,true);
+      const focused = await active();
       if (!focused.location) continue;
       if (visited.has(focused.location)) break;
       visited.add(focused.location);
-      if (focused.safe && !pendingSafe) pendingSafe = focused.location;
-      if (!focused.checkFocus || beforeState.scrollX !== focused.scrollX || beforeState.scrollY !== focused.scrollY) continue;
-      checkedFocus++;
-      const after = await capture();
-      previousFrame = after;
-      if (unchanged(before,after,focused.rectangle)) {
-        const later = focused.blocker ? await inspect(controls,true) : null;
+      if (focused.checkFocus && beforeState.scrollX === focused.scrollX && beforeState.scrollY === focused.scrollY) {
+        checkedFocus++;
+        const after = await capture();
+        previousFrame = after;
+        if (unchanged(before,after,focused.rectangle)) {
+          const later = focused.blocker ? await active() : null;
         const covered = later?.location === focused.location && later.blocker === focused.blocker &&
           later.scrollX === focused.scrollX && later.scrollY === focused.scrollY;
         add({ code:covered ? 'focusCovered' : 'focusMissing', severity:covered ? 'confirmed' : 'review',
           location:focused.location, rectangle:focused.rectangle, fix:covered ? 'focusCoveredFix' : 'focusFix',
           screenshot:await attach(after), evidence:{ control:focused.name, tabStep:index+1,
             beforeScreenshot:await attach(before), comparedPaddingPx:10, blocker:covered ? focused.blocker : undefined } });
+        }
       }
-      if (pendingSafe === focused.location && !activations) {
+      const customProbe = pending.get(focused.location);
+      if (focused.state && (focused.safe ? !nativeProbed : customProbe)) {
+        if (focused.safe) nativeProbed = true;
         previousFrame = undefined;
-        for (const key of ['Enter','Space']) {
+        if (customProbe) customProbe.reason = 'activationInterrupted';
+        for (const key of keys) {
           if (targetChanged()) break;
-          const state = await inspect(controls,true);
-          if (state.location !== pendingSafe || !state.safe) break;
-          const summary = page.locator('css='+state.location).and(page.locator('css=details > summary'));
-          await summary.press(key,{timeout:1300});
+          const state = await active();
+          if (state.location !== focused.location || !state.state || state.safe !== focused.safe ||
+              state.state.attr !== focused.state.attr) break;
+          const constraint = state.safe ? 'details > summary' :
+            ':not(a,button,input,select,textarea,summary,[contenteditable]):is([role=button],[tabindex])';
+          await page.locator('css='+state.location).and(page.locator('css='+constraint)).press(key,{timeout:1300});
           activations++;
           await new Promise(resolve => setTimeout(resolve,180));
           if (targetChanged()) break;
-          const next = await inspect(controls,true);
-          if (next.location !== state.location || next.open === state.open) {
-            add({ code:'keyFailed', severity:'review', location:state.location, rectangle:state.rectangle,
-              fix:'keyFix', screenshot:await attach(await capture()), evidence:{ control:state.name, key,
-                openBefore:state.open, openAfter:next.open, focusAfter:next.location } });
-          }
+          const next = await active();
+          if (next.location !== state.location || next.state?.attr !== state.state.attr) break;
+          if (customProbe) customProbe.keys = customProbe.keys.filter(pendingKey => pendingKey !== key);
+          if (next.state.value !== state.state.value) continue;
+          add({ code:state.safe?'keyFailed':'customKeyFailed', severity:'review', location:state.location,
+            rectangle:state.rectangle, fix:'keyFix', screenshot:await attach(await capture()),
+            evidence:{control:state.name,key,attribute:state.state.attr,stateBefore:state.state.value,stateAfter:next.state.value} });
         }
       }
     }
+    viewport.unverifiedKeys = [...pending.values()].filter(item=>item.keys.length);
     if (!targetChanged() && excluded.length) {
       const findings = excluded.filter(item => !visited.has(item.location));
       let picture;

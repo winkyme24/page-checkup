@@ -6,6 +6,7 @@ const defaults = {
   lang: 'en',
   sampleTimesMs: [0, 400, 1200, 2400],
   allowSoftwareWebGL: false,
+  trustedKeyboardControls: [],
   ignore: [],
 };
 const severities = ['confirmed', 'review'];
@@ -27,6 +28,10 @@ export async function configFor(file, lang) {
   if (lang !== undefined) config.lang = lang;
   if (!['en','zh'].includes(config.lang)) fail('configLang');
   if (typeof config.allowSoftwareWebGL !== 'boolean') fail('configWebGL');
+  if (!Array.isArray(config.trustedKeyboardControls) || config.trustedKeyboardControls.length > 12 ||
+      config.trustedKeyboardControls.some(selector => typeof selector !== 'string' || !/^#[a-z][\w-]*$/i.test(selector))) {
+    fail('configKeyboard');
+  }
   const times = config.sampleTimesMs;
   if (!Array.isArray(times) || times.length < 2 || times.length > 8 ||
       times.some((ms, index) => !Number.isInteger(ms) || ms < 0 || ms > 12000 ||
