@@ -59,8 +59,7 @@ async function checkViewport(browser, profile, site, config, attach) {
         return;
       }
       const targetChanged = () => page.url().split('#')[0] !== originalUrl;
-      const inspect = await isolated(context,page);
-      const capture = options => page.screenshot({scale:'css',timeout:2200,...options});
+      const { inspect, capture } = await isolated(context,page);
       await Promise.race([page.waitForLoadState('load',{timeout:1900}).catch(() => {}), sleep(1900)]);
       await sleep(350);
       const visual = await inspect(() => ({

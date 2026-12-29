@@ -78,7 +78,7 @@ export async function isolated(context, page) {
   });
   await cdp.send('Page.enable');
   if (!mainFrame) mainFrame = (await cdp.send('Page.getFrameTree')).frameTree.frame.id;
-  return async (fn, arg) => {
+  const inspect = async (fn, arg) => {
     currentWorld ??= (await cdp.send('Page.createIsolatedWorld', { frameId: mainFrame, worldName: 'page-checkup' })).executionContextId;
     const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', {
       contextId: currentWorld,
@@ -90,4 +90,31 @@ export async function isolated(context, page) {
     if (exceptionDetails) throw new Error('DOM inspection failed');
     return result.value;
   };
+  const setCaptureStyle = style => inspect((_,css) => {
+    const previous = globalThis.pageCheckupCaptureStyle;
+    if (previous) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== previous);
+    globalThis.pageCheckupCaptureStyle = null;
+    if (!css) return;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets,sheet];
+    globalThis.pageCheckupCaptureStyle = sheet;
+  },style);
+  async function capture({style} = {}) {
+    if (style) await setCaptureStyle(style);
+    let timer;
+    try {
+      const response = await Promise.race([
+        cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false}),
+        new Promise((_,reject) => {
+          timer = setTimeout(() => reject(new Error('Chromium did not capture the current frame within 6 seconds')),6000);
+        }),
+      ]);
+      return Buffer.from(response.data,'base64');
+    } finally {
+      clearTimeout(timer);
+      if (style) await setCaptureStyle(null).catch(() => {});
+    }
+  }
+  return { inspect, capture };
 }

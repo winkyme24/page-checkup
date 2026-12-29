@@ -7,8 +7,26 @@ function controls({select, rect, onscreen, controlQuery, modal, eligible, name, 
     const el = active;
     if (!el || el === document.body) return { location:null, scrollX, scrollY };
     const r = rect(el);
+    let blocker = null;
+    if (r.x >= 0 && r.y >= 0 && r.x+r.width <= innerWidth && r.y+r.height <= innerHeight &&
+        r.width >= 12 && r.height >= 10) {
+      const hits = [[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]].map(([x,y]) =>
+        document.elementsFromPoint(r.x+r.width*x,r.y+r.height*y));
+      if (hits.every(stack => !el.contains(stack[0]) && stack.some(node => el.contains(node)))) {
+        for (let cover = hits[0][0]; cover && !cover.contains(el); cover = cover.parentElement) {
+          const css = getComputedStyle(cover);
+          const bounds = cover.getBoundingClientRect();
+          if (!/^rgb\(/.test(css.backgroundColor) || css.opacity !== '1' ||
+              cover.getAnimations().some(animation => animation.playState === 'running')) continue;
+          if (bounds.left > r.x || bounds.top > r.y || bounds.right < r.x+r.width || bounds.bottom < r.y+r.height ||
+              !hits.every(stack => cover.contains(stack[0]))) continue;
+          blocker = select(cover);
+          break;
+        }
+      }
+    }
     return { location:select(el), rectangle:r, scrollX, scrollY,
-      name:name(el), safe:disclosure(el), open:disclosure(el) ? el.parentElement.open : undefined,
+      name:name(el), blocker, safe:disclosure(el), open:disclosure(el) ? el.parentElement.open : undefined,
       checkFocus:el.matches(controlQuery) && eligible(el,activeModal) && onscreen(r) };
   }
   const managed = '[role=tablist],[role=menu],[role=menubar],[role=listbox],[role=toolbar],[role=grid],[role=tree],[role=radiogroup],[aria-activedescendant]';
@@ -47,10 +65,12 @@ export default {
     let checkedFocus = 0;
     let activations = 0;
     let pendingSafe = null;
+    let previousFrame;
     restrictInteraction();
     for (let index = 0; index < 18; index++) {
       const beforeState = await inspect(controls,true);
-      const before = await capture();
+      const before = previousFrame ?? await capture();
+      previousFrame = undefined;
       await page.keyboard.press('Tab');
       if (targetChanged()) break;
       await new Promise(resolve => setTimeout(resolve,100));
@@ -62,12 +82,18 @@ export default {
       if (!focused.checkFocus || beforeState.scrollX !== focused.scrollX || beforeState.scrollY !== focused.scrollY) continue;
       checkedFocus++;
       const after = await capture();
+      previousFrame = after;
       if (unchanged(before,after,focused.rectangle)) {
-        add({ code:'focusMissing', severity:'review', location:focused.location, rectangle:focused.rectangle,
-          fix:'focusFix', screenshot:await attach(after), evidence:{ control:focused.name, tabStep:index+1,
-            beforeScreenshot:await attach(before), comparedPaddingPx:10 } });
+        const later = focused.blocker ? await inspect(controls,true) : null;
+        const covered = later?.location === focused.location && later.blocker === focused.blocker &&
+          later.scrollX === focused.scrollX && later.scrollY === focused.scrollY;
+        add({ code:covered ? 'focusCovered' : 'focusMissing', severity:covered ? 'confirmed' : 'review',
+          location:focused.location, rectangle:focused.rectangle, fix:covered ? 'focusCoveredFix' : 'focusFix',
+          screenshot:await attach(after), evidence:{ control:focused.name, tabStep:index+1,
+            beforeScreenshot:await attach(before), comparedPaddingPx:10, blocker:covered ? focused.blocker : undefined } });
       }
       if (pendingSafe === focused.location && !activations) {
+        previousFrame = undefined;
         for (const key of ['Enter','Space']) {
           if (targetChanged()) break;
           const state = await inspect(controls,true);

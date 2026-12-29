@@ -36,6 +36,8 @@ node bin/page-checkup.js fixtures/good --lang zh --out checkup-zh
 
 确定对比度问题主要靠配对截图，分别取到字形和背景像素。如果两张截图之间的运动过多，检查会尝试用原始画面的邻近像素估算背景。估算结果只会列为待人工复核。
 
+截图取的是 Chromium 当前呈现的画面。字体尚在加载时，这一帧可能和后续画面不同。
+
 检查参考普通文字 4.5:1、大号文字 3:1 的阈值。做正式符合性评估时，还应直接核对设计中指定的前景色和背景色。[WCAG 2.2 最低对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 ```json

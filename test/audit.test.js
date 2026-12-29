@@ -70,3 +70,13 @@ test('a uniform viewport and its canvas are recorded for review', {timeout:11500
   }
   assert.equal(exitCode(report),0);
 });
+
+test('a focused button behind an opaque notice has direct evidence', {timeout:115000}, async () => {
+  const {report} = await audit(fixture('focus-covered'),config);
+  for (const viewport of report.viewports) {
+    const finding = viewport.findings.find(row => row.code === 'focusCovered' && row.location === '#map-key');
+    assert(finding, JSON.stringify(viewport,null,2));
+    assert.equal(finding.severity,'confirmed');
+    assert.equal(finding.evidence.blocker,'#notice');
+  }
+});
