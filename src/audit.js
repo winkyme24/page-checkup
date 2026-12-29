@@ -120,9 +120,11 @@ export async function audit(target,config) {
     return name;
   };
   try {
-    browser = await chromium.launch({ chromiumSandbox:true,timeout:12000,
+    const args = ['--disable-background-networking'];
+    if (process.platform==='win32') args.push('--enable-gpu');
+    browser = await chromium.launch({ channel:'chromium',chromiumSandbox:true,timeout:12000,
       ignoreDefaultArgs:config.allowSoftwareWebGL ? [] : ['--enable-unsafe-swiftshader'],
-      args:['--disable-background-networking'] });
+      args });
     const viewports = [];
     for (const profile of deviceProfiles) viewports.push(await checkViewport(browser,profile,site,config,attach));
     const findings = viewports.flatMap(viewport => viewport.findings);

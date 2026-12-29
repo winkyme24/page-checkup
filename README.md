@@ -12,7 +12,7 @@ Use Node.js 22 or later. Clone this repository, open its folder and run:
 
 ```sh
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good
 ```
 

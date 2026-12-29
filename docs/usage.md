@@ -6,11 +6,11 @@ Install [Node.js](https://nodejs.org/) 22 or later. In the repository, run:
 
 ```sh
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good
 ```
 
-On Linux, install Chromium system dependencies with `npx playwright install --with-deps chromium --only-shell`. If sandboxing is restricted, use an environment that permits Chromium sandboxing. Run `npm test` to check your installation.
+On Linux, install Chromium system dependencies with `npx playwright install --with-deps chromium --no-shell`. If sandboxing is restricted, use an environment that permits Chromium sandboxing. Run `npm test` to check your installation.
 
 ## Targets and output
 

@@ -12,7 +12,7 @@
 
 ```sh
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good --lang zh
 ```
 

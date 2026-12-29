@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - if: runner.os == 'Linux'
-        run: npx playwright install --with-deps chromium --only-shell
+        run: npx playwright install --with-deps chromium --no-shell
       - if: runner.os != 'Linux'
-        run: npx playwright install chromium --only-shell
+        run: npx playwright install chromium --no-shell
       - run: npm test

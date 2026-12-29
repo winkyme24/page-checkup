@@ -6,11 +6,11 @@
 
 ```sh
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good
 ```
 
-Linux 可用 `npx playwright install --with-deps chromium --only-shell` 安装 Chromium 和系统依赖。如果环境限制了沙箱，请换到允许 Chromium 沙箱的环境。运行 `npm test` 检查安装。
+Linux 可用 `npx playwright install --with-deps chromium --no-shell` 安装 Chromium 和系统依赖。如果环境限制了沙箱，请换到允许 Chromium 沙箱的环境。运行 `npm test` 检查安装。
 
 ## 输入和报告
 
