@@ -46,6 +46,21 @@ export const domHelpers = () => {
       element.localName).replace(/\s+/g,' ').slice(0,140);
   }
   const consequential = /(?:pay|checkout|buy|purchase|delet|remov|submit|sign.?out|log.?out|unsubscribe|支付|付款|购买|删除|提交|退出|注销)/i;
+  const customButtonQuery = '[role=button],:not(a,button,input,select,textarea,summary,[contenteditable])[tabindex]';
+  function customButton(el) {
+    return el instanceof HTMLElement && el.matches(customButtonQuery) && !el.matches('button,input,summary');
+  }
+  function safeCustomState(el, trusted) {
+    if (!customButton(el) || !trusted.includes(select(el)) || !eligible(el) ||
+        el.closest('form,a,[contenteditable],label') ||
+        el.querySelector('form,a,button,input,select,textarea,[contenteditable]') ||
+        consequential.test([name(el),el.id,el.getAttribute('title'),el.getAttribute('aria-controls')].join(' '))) return null;
+    for (const attr of ['aria-pressed','aria-expanded']) {
+      const state = el.getAttribute(attr);
+      if (state === 'true' || state === 'false') return { attr, value:state };
+    }
+    return null;
+  }
   function disclosure(element) {
     return element instanceof HTMLElement && element.localName === 'summary' &&
       element.parentElement?.localName === 'details' &&
@@ -59,11 +74,12 @@ export const domHelpers = () => {
     let url;
     try { url = new URL(element.href); } catch { return null; }
     if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search ||
-        !/^#[a-z][\w:-]*$/i.test(url.hash) || location.hash === url.hash ||
+        !/^#[a-z][\w:-]*$/i.test(url.hash) || consequential.test(url.hash) || location.hash === url.hash ||
         !document.getElementById(url.hash.slice(1))) return null;
     return url.hash;
   }
-  return { rect, select, visible, onscreen, controlQuery, modal, eligible, name, disclosure, fragment };
+  return { rect, select, visible, onscreen, controlQuery, modal, eligible, name, disclosure, fragment,
+    customButtonQuery, customButton, safeCustomState };
 };
 
 export async function isolated(context, page) {
@@ -78,7 +94,7 @@ export async function isolated(context, page) {
   });
   await cdp.send('Page.enable');
   if (!mainFrame) mainFrame = (await cdp.send('Page.getFrameTree')).frameTree.frame.id;
-  return async (fn, arg) => {
+  const inspect = async (fn, arg) => {
     currentWorld ??= (await cdp.send('Page.createIsolatedWorld', { frameId: mainFrame, worldName: 'page-checkup' })).executionContextId;
     const { result, exceptionDetails } = await cdp.send('Runtime.evaluate', {
       contextId: currentWorld,
@@ -90,4 +106,31 @@ export async function isolated(context, page) {
     if (exceptionDetails) throw new Error('DOM inspection failed');
     return result.value;
   };
+  const setCaptureStyle = style => inspect((_,css) => {
+    const previous = globalThis.pageCheckupCaptureStyle;
+    if (previous) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== previous);
+    globalThis.pageCheckupCaptureStyle = null;
+    if (!css) return;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets,sheet];
+    globalThis.pageCheckupCaptureStyle = sheet;
+  },style);
+  async function capture({style} = {}) {
+    if (style) await setCaptureStyle(style);
+    let timer;
+    try {
+      const response = await Promise.race([
+        cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false}),
+        new Promise((_,reject) => {
+          timer = setTimeout(() => reject(new Error('Chromium did not capture the current frame within 6 seconds')),6000);
+        }),
+      ]);
+      return Buffer.from(response.data,'base64');
+    } finally {
+      clearTimeout(timer);
+      if (style) await setCaptureStyle(null).catch(() => {});
+    }
+  }
+  return { inspect, capture };
 }

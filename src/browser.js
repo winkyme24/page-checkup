@@ -43,10 +43,18 @@ function stackLocation(error, base) {
   }
   return { location:null, firstParty:false };
 }
-export function watchStartup(page, base, policy) {
+export function watchStartup(page, base, policy, onRepeatedDialogs) {
   const events = [];
   const seen = new Set();
   let capturing = true;
+  let loaded = false;
+  let dialogs = 0;
+  page.on('load', () => { loaded = true; });
+  page.on('dialog', dialog => {
+    dialogs++;
+    if (dialogs === 3) onRepeatedDialogs(dialogs);
+    else if (dialogs < 3) void dialog.dismiss().catch(() => {});
+  });
   const push = (key, item) => {
     if (!capturing || seen.has(key) || events.length >= 30) return;
     seen.add(key);
@@ -75,6 +83,7 @@ export function watchStartup(page, base, policy) {
       fix:'missingFix', evidence:{ status:404, resourceType:req.resourceType(), firstParty } });
   });
   return {
+    loaded:() => loaded,
     main(status, navigationError) {
       if (navigationError || status >= 400) push('main', { code:'navProblem',
         severity:status >= 400 ? 'confirmed' : 'review',

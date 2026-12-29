@@ -11,10 +11,18 @@ const evidenceCode = value => json(value).split('\n').map(line => '    ' + line)
 const count = (findings, key) => findings.filter(f => key === 'ignored' ? f.ignored : !f.ignored && f.severity === key).length;
 const validName = name => /^evidence-\d{3,}\.png$/.test(name);
 
+export function interruptionLines(report) {
+  const m = key => message(report.lang,key);
+  return (report.interruptions ?? []).map(item =>
+    m(item.viewport) + ' · ' + item.message + ' · ' + item.checks.map(m).join(', '));
+}
+
 function localizedEvidence(lang,value) {
   if (Array.isArray(value)) return value.map(item => localizedEvidence(lang,item));
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key,item]) => [message(lang,key),localizedEvidence(lang,item)]));
+  return Object.fromEntries(Object.entries(value).map(([key,item]) => [
+    message(lang,key), key === 'backgroundMethod' ? message(lang,item) : localizedEvidence(lang,item),
+  ]));
 }
 
 function reportMarkdown(report) {
@@ -23,6 +31,7 @@ function reportMarkdown(report) {
   return [
     '# '+m('title'),'',
     markdown(report.target ?? m('local'))+' · '+(report.durationMs/1000).toFixed(1)+' s','',m('scope'),'',
+    ...(report.interruptions?.length ? ['## '+m('affectedChecks'),'',...interruptionLines(report).map(line => '- '+markdown(line)),''] : []),
     ...report.viewports.flatMap(viewport => [
       '## '+m(viewport.id)+' · '+viewport.width+' × '+viewport.height,'',
       ...['confirmed','review','ignored'].map(key => '- '+m(key)+' · '+count(viewport.findings,key)),'',
@@ -36,12 +45,19 @@ function reportMarkdown(report) {
         ...(validName(finding.evidence?.beforeScreenshot) ? ['['+m('before')+']('+finding.evidence.beforeScreenshot+')',''] : []),
       ]),
       ...(!viewport.findings.length ? [m('empty'),''] : []),
+      ...(validName(viewport.overviewScreenshot) ? ['['+m('overview')+']('+viewport.overviewScreenshot+')',''] : []),
+      ...(viewport.unverifiedKeys?.length ? ['### '+m('unverifiedKeys'),'',
+        ...viewport.unverifiedKeys.map(row => '- '+markdown(formatKeys(m,row))), ''] : []),
       '### '+m('coverage'),'',
       ...viewport.coverage.map(row => '- '+m(row.check)+' · '+m(row.status)+' · '+markdown(row.message) +
         (row.evidence ? ' · '+markdown(JSON.stringify(details(row.evidence))) : '')),
       '',
     ]),
   ].join('\n');
+}
+
+function formatKeys(m,row) {
+  return row.name + ' (' + row.location + ') · ' + row.keys.map(m).join(', ') + ' · ' + m(row.reason);
 }
 
 function reportHtml(report, images) {
@@ -84,10 +100,16 @@ function reportHtml(report, images) {
     'img{display:block;max-width:100%;height:auto;border:1px solid #c6d6d1;border-radius:.4rem}figcaption{font-size:.85rem;margin-top:.25rem}'+
     '.coverage li{margin:.45rem 0;overflow-wrap:anywhere}</style></head><body><header><h1>'+m('title')+
     '</h1><p>'+html(report.target ?? message(report.lang,'local'))+' · '+(report.durationMs/1000).toFixed(1)+' s</p><p>'+m('scope')+'</p></header><main>'+
+    (report.interruptions?.length ? '<aside class="coverage"><strong>'+m('affectedChecks')+'</strong><ul>'+
+      interruptionLines(report).map(line => '<li>'+html(line)+'</li>').join('')+'</ul></aside>' : '')+
     '<nav>'+report.viewports.map(v => '<a href="#'+html(v.id)+'">'+m(v.id)+'</a>').join('')+'</nav>'+
     report.viewports.map(v => '<section id="'+html(v.id)+'"><h2>'+m(v.id)+' · '+v.width+' × '+v.height+'</h2><p class="summary">'+
       ['confirmed','review','ignored'].map(key=>'<span class="pill '+key+'">'+m(key)+' · '+count(v.findings,key)+'</span>').join('')+
       '</p>'+(!v.findings.length?'<p>'+m('empty')+'</p>':findings(v))+
+      (validName(v.overviewScreenshot)?'<details class="coverage"><summary>'+m('overview')+'</summary>'+
+        picture(v.overviewScreenshot,m('overview'))+'</details>':'')+
+      (v.unverifiedKeys?.length ? '<details class="coverage" open><summary>'+m('unverifiedKeys')+'</summary><ul>'+
+        v.unverifiedKeys.map(row => '<li>'+html(formatKeys(key=>message(report.lang,key),row))+'</li>').join('')+'</ul></details>' : '')+
       '<details class="coverage" open><summary>'+m('coverage')+'</summary><ul>'+
       v.coverage.map(row=>'<li><strong>'+m(row.check)+'</strong> · '+m(row.status)+' · '+html(row.message)+
         (row.evidence?'<pre>'+details(row.evidence)+'</pre>':'')+'</li>').join('')+'</ul></details></section>').join('')+
@@ -97,6 +119,7 @@ function reportHtml(report, images) {
 export async function writeReport(out,{report,images}) {
   await mkdir(out,{recursive:true});
   const referenced = new Set(report.viewports.flatMap(v => v.findings.flatMap(f => [f.screenshot,f.evidence?.beforeScreenshot])));
+  for (const viewport of report.viewports) referenced.add(viewport.overviewScreenshot);
   const files = new Map([
     ['report.json',json(report)+'\n'],
     ['report.md',reportMarkdown(report)+'\n'],
