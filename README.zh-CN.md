@@ -1,5 +1,7 @@
 [English](README.md)
 
+[![测试](https://github.com/winkyme24/page-checkup/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/winkyme24/page-checkup/actions/workflows/ci.yml)
+
 # page-checkup 网页体检
 
 给开发和测试网页的人用。page-checkup 用 Chromium 在手机和电脑宽度下打开网页，帮你找出访客可能看不清、点不到或无法用键盘操作的地方，并在本地报告中附上截图、元素位置和修复建议。
@@ -28,7 +30,7 @@ node bin/page-checkup.js fixtures/good --lang zh
 
 把 `fixtures/good` 换成构建后的文件夹或 HTTP(S) 网址。打开 `page-checkup-report/report.html`。同一目录还包含 JSON、Markdown 和证据 PNG。默认视口为手机 390 × 844、电脑 1366 × 768。
 
-macOS 和 Linux 尚未验证。
+2026 年 12 月 29 日（UTC），GitHub Actions 上的 Ubuntu 22.04.5 LTS、macOS 26.7.3（Arm64）和 Windows Server 2025 均使用 Node.js 22.24.0 与 Chromium 跑过全部 11 个测试。[测试记录](https://github.com/winkyme24/page-checkup/actions/runs/52637131140)
 
 ## 检查哪五样
 
@@ -52,17 +54,18 @@ macOS 和 Linux 尚未验证。
 
 执行 `npm test` 可以复算完整分项表，按页面、宽度、位置和适用的按键匹配应报项。加载和连续弹窗另行验证。
 
-2026 年 12 月 30 日，在 Windows 和 Node.js 26.15.1 下，11 个测试全部通过。下表统计 8 个自带页面。
-两份 README 的快速上手命令也分别在新克隆的目录里跑通并生成报告。
+2026 年 12 月 30 日，Windows 本机使用 Node.js 26.15.1 跑过全部 11 个测试。两份 README 的快速上手命令均在新克隆的目录里生成了报告。
+
+下表是 8 个自带页面在 Windows 上的结果，托管 Ubuntu 的分项数字一致。macOS 命中的 4 条对比度问题中，有 2 条为待复核。三个系统均命中全部 35 项，确诊误报和额外提醒均为 0。
 
 | 检查 | 应报 | 确诊命中 | 仅待复核命中 | 漏报 | 确诊误报 | 额外提醒 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 对比度 | 4 | 2 | 2 | 0 | 0 | 0 |
+| 对比度 | 4 | 4 | 0 | 0 | 0 | 0 |
 | 手机溢出 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 指针 | 8 | 4 | 4 | 0 | 0 | 0 |
 | 键盘 | 14 | 2 | 12 | 0 | 0 | 0 |
 | 启动 | 8 | 4 | 4 | 0 | 0 | 0 |
-| 合计 | 35 | 13 | 22 | 0 | 0 | 0 |
+| 合计 | 35 | 15 | 20 | 0 | 0 | 0 |
 
 ### 独立盲测
 
