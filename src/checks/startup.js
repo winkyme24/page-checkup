@@ -34,21 +34,19 @@ export default {
     const observations = startup.events.slice();
     const record = await inspect(surfaces);
     const latest = await capture();
+    const shot = await attach(latest);
+    viewport.overviewScreenshot = shot;
     const pictures = [...(viewport.startupFrames ?? []), latest];
     const images = pictures.map(decode);
-    let shot;
     for (const problem of observations) {
-      shot ??= await attach(latest);
       add({ ...problem, screenshot:shot });
     }
     if (staysFlat(images)) {
-      shot ??= await attach(latest);
       add({ code:'blank', severity:'review', fix:'blankFix', screenshot:shot,
         evidence:{ flatFrames:images.length } });
     }
     for (const canvas of record.canvases) {
       if (!staysFlat(images,canvas.rectangle)) continue;
-      shot ??= await attach(latest);
       add({ ...canvas, code:'emptyCanvas', severity:'review', fix:'blankFix', screenshot:shot,
         evidence:{ flatFrames:images.length, inspected:'central rendered pixels' } });
     }

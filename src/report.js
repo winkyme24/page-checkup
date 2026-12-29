@@ -36,6 +36,7 @@ function reportMarkdown(report) {
         ...(validName(finding.evidence?.beforeScreenshot) ? ['['+m('before')+']('+finding.evidence.beforeScreenshot+')',''] : []),
       ]),
       ...(!viewport.findings.length ? [m('empty'),''] : []),
+      ...(validName(viewport.overviewScreenshot) ? ['['+m('overview')+']('+viewport.overviewScreenshot+')',''] : []),
       '### '+m('coverage'),'',
       ...viewport.coverage.map(row => '- '+m(row.check)+' · '+m(row.status)+' · '+markdown(row.message) +
         (row.evidence ? ' · '+markdown(JSON.stringify(details(row.evidence))) : '')),
@@ -88,6 +89,8 @@ function reportHtml(report, images) {
     report.viewports.map(v => '<section id="'+html(v.id)+'"><h2>'+m(v.id)+' · '+v.width+' × '+v.height+'</h2><p class="summary">'+
       ['confirmed','review','ignored'].map(key=>'<span class="pill '+key+'">'+m(key)+' · '+count(v.findings,key)+'</span>').join('')+
       '</p>'+(!v.findings.length?'<p>'+m('empty')+'</p>':findings(v))+
+      (validName(v.overviewScreenshot)?'<details class="coverage"><summary>'+m('overview')+'</summary>'+
+        picture(v.overviewScreenshot,m('overview'))+'</details>':'')+
       '<details class="coverage" open><summary>'+m('coverage')+'</summary><ul>'+
       v.coverage.map(row=>'<li><strong>'+m(row.check)+'</strong> · '+m(row.status)+' · '+html(row.message)+
         (row.evidence?'<pre>'+details(row.evidence)+'</pre>':'')+'</li>').join('')+'</ul></details></section>').join('')+
@@ -97,6 +100,7 @@ function reportHtml(report, images) {
 export async function writeReport(out,{report,images}) {
   await mkdir(out,{recursive:true});
   const referenced = new Set(report.viewports.flatMap(v => v.findings.flatMap(f => [f.screenshot,f.evidence?.beforeScreenshot])));
+  for (const viewport of report.viewports) referenced.add(viewport.overviewScreenshot);
   const files = new Map([
     ['report.json',json(report)+'\n'],
     ['report.md',reportMarkdown(report)+'\n'],

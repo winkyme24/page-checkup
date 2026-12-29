@@ -3,6 +3,7 @@ const words = {
   review: ['Needs review','拿不准，请人看'], ignored: ['Ignored','已忽略'],
   coverage: ['Coverage','检查覆盖'], evidence: ['Evidence','证据'], location: ['Location','位置'],
   fix: ['Suggested fix','建议改法'], screenshot: ['Evidence screenshot','证据截图'],
+  overview: ['Viewport screenshot','视口截图'],
   mobile: ['Phone','手机'], desktop: ['Desktop','电脑'], checked: ['Sampled','已取样'],
   partial: ['Partially checked','部分已查'], skipped: ['Not checked','未检查'],
   empty: ['No findings in the checked sample.','已检查的样本中未发现问题。'],
