@@ -11,10 +11,12 @@
 ```sh
 npm ci
 npx playwright install chromium --only-shell
-node bin/page-checkup.js fixtures/good
+node bin/page-checkup.js fixtures/good --lang zh
 ```
 
 把 `fixtures/good` 换成构建后的文件夹或 HTTP(S) 网址。打开 `page-checkup-report/report.html`。同一目录还包含 JSON、Markdown 和证据 PNG。
+
+macOS 和 Linux 尚未验证。
 
 ## 检查哪五样
 

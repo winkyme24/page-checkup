@@ -60,3 +60,13 @@ test('a live modal excludes background controls', {timeout:115000}, async () => 
     row.check === 'pointer' && row.evidence?.modal === '#dialog')));
   assert.equal(exitCode(report),0);
 });
+
+test('a uniform viewport and its canvas are recorded for review', {timeout:115000}, async () => {
+  const {report} = await audit(fixture('blank'),config);
+  for (const viewport of report.viewports) {
+    assert.deepEqual(viewport.findings.map(({code,severity}) => [code,severity]),[
+      ['blank','review'], ['emptyCanvas','review'],
+    ]);
+  }
+  assert.equal(exitCode(report),0);
+});

@@ -13,13 +13,13 @@ function controls({select, rect, onscreen, controlQuery, modal, eligible, name, 
   }
   const managed = '[role=tablist],[role=menu],[role=menubar],[role=listbox],[role=toolbar],[role=grid],[role=tree],[role=radiogroup],[aria-activedescendant]';
   return [...document.querySelectorAll(controlQuery)].filter(el =>
-    el.matches('button[tabindex],a[href][tabindex],summary[tabindex],input[type=button][tabindex]') &&
+    el.matches('button[tabindex],a[href][tabindex],summary[tabindex],input[type=button][tabindex],[role=button],[role=link]') &&
     el.tabIndex < 0 && eligible(el,activeModal) && !el.closest(managed) &&
     !(el.localName === 'summary' && !disclosure(el)) &&
     onscreen(rect(el)) && el.contains(document.elementFromPoint(
       el.getBoundingClientRect().x + el.getBoundingClientRect().width/2,
       el.getBoundingClientRect().y + el.getBoundingClientRect().height/2))
-  ).slice(0,12).map(el => ({ location:select(el), rectangle:rect(el), name:name(el), tabIndex:el.tabIndex }));
+  ).slice(0,12).map(el => ({ location:select(el), rectangle:rect(el), name:name(el), tabIndex:el.getAttribute('tabindex') }));
 }
 
 function unchanged(before, after, bounds) {
@@ -42,6 +42,7 @@ export default {
   id:'keyboard',
   async run({ inspect, page, capture, attach, note, add, restrictInteraction, targetChanged }) {
     const excluded = await inspect(controls,false);
+    const excludedEvidence = excluded.length ? await capture() : null;
     const visited = new Set();
     let checkedFocus = 0;
     let activations = 0;
@@ -85,12 +86,10 @@ export default {
       }
     }
     if (!targetChanged() && excluded.length) {
-      const current = await inspect(controls,false);
-      const findings = current.filter(item => excluded.some(initial => initial.location === item.location) &&
-        !visited.has(item.location));
+      const findings = excluded.filter(item => !visited.has(item.location));
       let picture;
       for (const item of findings) {
-        picture ??= await attach(await capture());
+        picture ??= await attach(excludedEvidence);
         add({ code:'tabMissing', severity:'review', location:item.location, rectangle:item.rectangle,
           fix:'tabFix', screenshot:picture, evidence:{ control:item.name, explicitTabIndex:item.tabIndex,
             visitedInSample:visited.size } });

@@ -30,13 +30,16 @@ function surfaces({select, rect, visible, onscreen}) {
 
 export default {
   id:'startup',
-  async run({ viewport, startup, inspect, capture, attach, add, note }) {
-    const observations = startup.events.slice();
+  async run({ viewport, watch, inspect, capture, attach, add, note, unscaled }) {
+    const initial = await capture();
+    await new Promise(resolve => setTimeout(resolve,340));
     const record = await inspect(surfaces);
     const latest = await capture();
+    const startup = watch.finish();
+    const observations = startup.events;
     const shot = await attach(latest);
     viewport.overviewScreenshot = shot;
-    const pictures = [...(viewport.startupFrames ?? []), latest];
+    const pictures = [initial,latest];
     const images = pictures.map(decode);
     for (const problem of observations) {
       add({ ...problem, screenshot:shot });
@@ -45,12 +48,12 @@ export default {
       add({ code:'blank', severity:'review', fix:'blankFix', screenshot:shot,
         evidence:{ flatFrames:images.length } });
     }
-    for (const canvas of record.canvases) {
+    for (const canvas of unscaled ? record.canvases : []) {
       if (!staysFlat(images,canvas.rectangle)) continue;
       add({ ...canvas, code:'emptyCanvas', severity:'review', fix:'blankFix', screenshot:shot,
         evidence:{ flatFrames:images.length, inspected:'central rendered pixels' } });
     }
-    note('partial','startupNote',{ sampledFrames:images.length, canvasRegions:record.canvases.length,
+    note('partial','startupNote',{ sampledFrames:images.length, canvasRegions:unscaled ? record.canvases.length : 0,
       requestsBlocked:startup.blocked });
     if (record.embeddedFrames) note('partial','frames',{ count:record.embeddedFrames });
     if (record.openShadowHosts) note('partial','shadow',{ count:record.openShadowHosts });

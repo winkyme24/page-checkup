@@ -16,6 +16,7 @@ const deviceProfiles = [
   {id:'desktop',width:1280,height:800,isMobile:false,hasTouch:false},
 ];
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+const diagnostic = error => String(error?.message ?? error).split('\n')[0].slice(0,230);
 
 async function checkViewport(browser, profile, site, config, attach) {
   const {id,width,height,isMobile,hasTouch} = profile;
@@ -24,8 +25,10 @@ async function checkViewport(browser, profile, site, config, attach) {
   let context;
   let timer;
   let stop;
+  let timedOut = false;
   const aborted = new Promise(resolve => { stop = resolve; });
   timer = setTimeout(() => {
+    timedOut = true;
     viewport.incomplete = true;
     stop();
     if (context) void context.close().catch(() => {});
@@ -36,7 +39,7 @@ async function checkViewport(browser, profile, site, config, attach) {
         viewport:{width,height}, deviceScaleFactor:1, isMobile, hasTouch, acceptDownloads:false,
         serviceWorkers:'block',
       });
-      if (viewport.incomplete) return;
+      if (timedOut) return;
       const policy = await attachPolicy(context,site.url);
       const page = await context.newPage();
       page.setDefaultTimeout(2800);
@@ -60,26 +63,36 @@ async function checkViewport(browser, profile, site, config, attach) {
       const capture = options => page.screenshot({scale:'css',timeout:2200,...options});
       await Promise.race([page.waitForLoadState('load',{timeout:1900}).catch(() => {}), sleep(1900)]);
       await sleep(350);
-      let startup;
+      const visual = await inspect(() => ({
+        scale:visualViewport?.scale ?? 1, layoutWidth:document.documentElement.clientWidth,
+      }));
+      const unscaled = Math.abs(visual.scale-1) <= 0.02;
       for (const {id:check,run:runCheck} of checks) {
-        if (targetChanged()) { viewport.incomplete = true; break; }
-        const note = (status,key,evidence) => viewport.coverage.push({check,status,message:message(config.lang,key),evidence});
+        if (timedOut || targetChanged()) { viewport.incomplete = true; break; }
+        const note = (status,key,evidence) => {
+          if (!timedOut) viewport.coverage.push({check,status,message:message(config.lang,key),evidence});
+        };
         const add = result => {
+          if (timedOut) return;
           const {fix,...rest} = result;
           viewport.findings.push(applyIgnores({ ...rest, check, viewport:id, title:message(config.lang,result.code),
             fix:message(config.lang,fix) },config.ignore));
         };
-        if (check === 'startup') startup = watch.finish();
+        if (!unscaled && check !== 'startup') {
+          note('skipped','scaledViewport',visual);
+          continue;
+        }
         try {
-          await runCheck({ viewport,config,page,inspect,capture,attach,add,note,startup,
+          await runCheck({ viewport,config,page,inspect,capture,attach,add,note,watch,unscaled,
             restrictInteraction:policy.restrict,targetChanged });
-        } catch {
+        } catch (error) {
           viewport.incomplete = true;
-          note('skipped','failed');
+          note('skipped','failed',{ diagnostic:diagnostic(error) });
         }
       }
-    } catch {
+    } catch (error) {
       viewport.incomplete = true;
+      if (!timedOut) viewport.diagnostic = diagnostic(error);
     } finally {
       clearTimeout(timer);
       if (context) await context.close().catch(() => {});
@@ -89,9 +102,10 @@ async function checkViewport(browser, profile, site, config, attach) {
   for (const check of checks) {
     if (!viewport.coverage.some(row => row.check === check.id)) viewport.coverage.push({
       check:check.id,status:'skipped',message:message(config.lang,'failed'),
+      evidence:viewport.diagnostic ? { diagnostic:viewport.diagnostic } : undefined,
     });
   }
-  delete viewport.startupFrames;
+  delete viewport.diagnostic;
   viewport.durationMs = Math.round(performance.now()-start);
   return viewport;
 }

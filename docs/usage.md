@@ -15,12 +15,11 @@ On Linux, install Chromium system dependencies with `npx playwright install --wi
 ## Targets and output
 
 ```sh
-node bin/page-checkup.js ./dist --out checkup-dist
-node bin/page-checkup.js "https://your-site.example/" --out checkup-url
-node bin/page-checkup.js ./dist --lang zh --out checkup-zh
+node bin/page-checkup.js fixtures/good --out checkup-local
+node bin/page-checkup.js fixtures/good --lang zh --out checkup-zh
 ```
 
-Use a built folder with an `index.html` and its local assets. For a dev server or a site with server routes, use the running HTTP URL. The loopback folder server reads files from the supplied folder, including same-folder assets. Use a new output directory for each run. Existing report files will cause an error.
+Replace `fixtures/good` with a built folder containing `index.html` and its local assets. For a dev server or a site with server routes, pass its running HTTP URL in the same position. The loopback folder server reads files from the supplied folder, including same-folder assets. Use a new output directory for each run. Existing report files will cause an error.
 
 | File | Use |
 | --- | --- |

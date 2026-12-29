@@ -15,12 +15,11 @@ Linux 可用 `npx playwright install --with-deps chromium --only-shell` 安装 C
 ## 输入和报告
 
 ```sh
-node bin/page-checkup.js ./dist --out checkup-dist
-node bin/page-checkup.js "https://your-site.example/" --out checkup-url
-node bin/page-checkup.js ./dist --lang zh --out checkup-zh
+node bin/page-checkup.js fixtures/good --out checkup-local
+node bin/page-checkup.js fixtures/good --lang zh --out checkup-zh
 ```
 
-检查本地文件夹时，应传入包含 `index.html` 和资源的构建目录。开发服务器或依赖服务端路由的应用请传入运行中的 HTTP 地址。本地静态服务器只读取指定目录内的文件及资源。每次运行使用新的输出目录，已有报告文件时会提示错误。
+把 `fixtures/good` 换成包含 `index.html` 和资源的构建目录。开发服务器或依赖服务端路由的应用可在同一位置传入运行中的 HTTP 地址。本地静态服务器只读取指定目录内的文件及资源。每次运行使用新的输出目录，已有报告文件时会提示错误。
 
 | 文件 | 用途 |
 | --- | --- |

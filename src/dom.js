@@ -59,7 +59,7 @@ export const domHelpers = () => {
     let url;
     try { url = new URL(element.href); } catch { return null; }
     if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search ||
-        !/^#[a-z][\w:-]*$/i.test(url.hash) || location.hash === url.hash ||
+        !/^#[a-z][\w:-]*$/i.test(url.hash) || consequential.test(url.hash) || location.hash === url.hash ||
         !document.getElementById(url.hash.slice(1))) return null;
     return url.hash;
   }

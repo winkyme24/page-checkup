@@ -16,6 +16,8 @@ node bin/page-checkup.js fixtures/good
 
 Pass a built folder or an HTTP(S) URL in place of `fixtures/good`. Open `page-checkup-report/report.html`. The same folder holds JSON, Markdown and any evidence PNGs.
 
+macOS and Linux have not been verified yet.
+
 ## What it checks
 
 | Check | Evidence |

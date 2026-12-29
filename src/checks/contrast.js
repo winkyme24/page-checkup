@@ -70,11 +70,10 @@ function lineRatio(a,b,mask,c, run, line) {
 
 export default {
   id:'contrast',
-  async run({ inspect, capture, attach, config, viewport, note, add }) {
+  async run({ inspect, capture, attach, config, note, add }) {
     const worst = new Map();
     const measured = new Set();
     const seen = new Set();
-    const frames = [];
     let unsupported = 0;
     let capped = false;
     const start = performance.now();
@@ -84,14 +83,10 @@ export default {
       unsupported = Math.max(unsupported,snapshot.unsupported);
       capped ||= snapshot.capped;
       const runs = snapshot.runs;
-      if (!runs.length) {
-        if (frames.length < 2) frames.push(await capture());
-        continue;
-      }
+      if (!runs.length) continue;
       const selectors = [...new Set(runs.map(run => run.location))];
       const elapsed = Math.round(performance.now() - start);
       const original = await capture();
-      if (frames.length < 2) frames.push(original);
       const selector = selectors.join(',\n');
       const hidden = await capture({style:selector + '{-webkit-text-fill-color:transparent!important}'});
       const marked = await capture({style:selector + '{-webkit-text-fill-color:rgb(255,0,241)!important}'});
@@ -123,7 +118,6 @@ export default {
       const {low,...result} = finding;
       add(result);
     }
-    viewport.startupFrames = frames;
     note(measured.size ? 'partial' : 'skipped', 'contrastNote', {
       measurableElements:measured.size, seenElements:seen.size, unsupportedTextRuns:unsupported,
       candidatesCapped:capped, requestedSampleTimesMs:config.sampleTimesMs,
