@@ -1,0 +1,41 @@
+[English](README.md)
+
+# page-checkup 网页体检
+
+用手机和电脑宽度打开真实网页，在本地生成附截图、问题位置和修复建议的报告。
+
+## 安装和运行
+
+需要 Node.js 22 或更新版本。克隆本仓库，进入目录后执行：
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+node bin/page-checkup.js fixtures/good
+```
+
+把 `fixtures/good` 换成构建后的文件夹或 HTTP(S) 网址。打开 `page-checkup-report/report.html`。同一目录还包含 JSON、Markdown 和证据 PNG。
+
+## 检查哪五样
+
+| 检查项 | 证据 |
+| --- | --- |
+| 文字对比度 | 多个时刻的真实字形和背景像素，包含叠在画面上的 DOM 文字。 |
+| 手机横向溢出 | 文档宽度，以及可能把文档撑到溢出边缘的元素。 |
+| 点击操作 | 可重复的浏览器命中测试，以及少量低风险点击。 |
+| 键盘操作 | 实际 Tab 导航、焦点画面对比，以及用 Enter 和空格键操作原生展开控件。 |
+| 页面启动 | 浏览器异常、资源 404 和取样时的空白或单色画面。 |
+
+报告区分确定问题和待人工复核的问题，并说明各项检查覆盖了什么范围。
+
+## 让编程助手接着修
+
+把 JSON 和截图交给助手，要求先修确定问题，再人工确认待复核项。[使用指南](docs/usage.zh-CN.md)提供可贴进 AGENTS.md 或 CLAUDE.md 的段落，以及配置、忽略规则和 CI 退出码。
+
+## 局限
+
+检查限于主文档中有限的取样范围。直接画进 canvas 或 WebGL 的文字需要人工查看。浏览器使用干净的配置，并拦截常见统计请求、写入请求和向外导航。拦截策略可能影响部分网页行为。报告保留在本地。详见[安全说明](SECURITY.zh-CN.md)。
+
+## 参与和许可
+
+查看[参与贡献](CONTRIBUTING.zh-CN.md)、[添加检查](docs/checks.zh-CN.md)和[更新记录](CHANGELOG.zh-CN.md)。项目使用 [MIT 许可](LICENSE)。Playwright 使用 Apache-2.0，pngjs 使用 MIT。

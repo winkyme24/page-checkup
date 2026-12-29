@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken garden map</title>
+<style>
+body { margin:0; background:#f5f1dd; color:#193329; font:17px system-ui,sans-serif }
+main { padding:16px; }
+h1 { margin:.2rem 0 .65rem; font-size:1.6rem }
+#weather { display:grid; height:120px; max-width:640px; align-items:center; position:relative }
+#sky { position:absolute; width:100%; height:100%; inset:0 }
+#reading { position:relative; color:#e1e1e1; padding:6px 12px; font-size:22px; font-weight:650 }
+#oversize { box-sizing:border-box; width:calc(100vw + 54px); max-width:850px; margin-block:14px; border:2px dashed #65826e; padding:8px; }
+#walk { position:relative; width:max-content; margin-block:12px; }
+#walk button { padding:8px 14px; }
+#veil { position:absolute; inset:0; z-index:1; background:rgba(190,165,132,.55) }
+#trail { outline:none; border:1px solid #5e735f; background:#f4e6ad; padding:8px 14px; margin-right:.6rem }
+#trail:focus { outline:none; }
+summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+<h1>Broken garden map</h1>
+<div id="weather"><canvas id="sky" width="650" height="120"></canvas><p id="reading">The trail closes at dusk</p></div>
+<div id="oversize">Map legend extends beyond the phone screen.</div>
+<div id="walk"><button id="covered" type="button">Show walking route</button><span id="veil" aria-hidden="true"></span></div>
+<button id="trail" type="button">Trail conditions</button>
+<button id="excluded" type="button" tabindex="-1">Open map key</button>
+<details id="closed"><summary id="gate">Explore garden rules</summary><p>Stay on the trail.</p></details>
+<p id="escaped">A sample says &lt;img onerror=alert(1)&gt;</p>
+<img src="/missing-map.png" alt="Map pin">
+<script>
+const sky = document.querySelector('#sky').getContext('2d');
+const start = performance.now();
+function skyFrame(now) {
+  sky.fillStyle = (now-start)%2400 < 900 ? '#303046' : '#d6d6d6';
+  sky.fillRect(0,0,650,120);
+  requestAnimationFrame(skyFrame);
+}
+requestAnimationFrame(skyFrame);
+document.querySelector('#gate').addEventListener('click', event => event.preventDefault());
+setTimeout(() => { throw new Error('Map markers did not initialize'); }, 60);
+</script>
+</main>
+</body>
+</html>

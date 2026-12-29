@@ -1,0 +1,17 @@
+name: Bug report / 问题反馈
+description: Report a missed check, false positive or broken run / 反馈漏报、误报或运行失败
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction / 复现步骤
+      description: Include the command, version, OS and a minimal page you can share. / 请附命令、版本、操作系统，以及可以公开的最小页面。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Expected and observed behavior / 预期和实际结果
+      description: Include redacted report evidence. Use private reporting for security issues. / 可附脱敏后的报告证据。安全问题请走私密报告渠道。
+    validations:
+      required: true

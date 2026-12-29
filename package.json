@@ -1,0 +1,27 @@
+{
+  "name": "page-checkup",
+  "version": "0.1.0",
+  "description": "Check real web pages at phone and desktop widths and share visual evidence.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "page-checkup": "bin/page-checkup.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}
