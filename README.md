@@ -34,6 +34,10 @@ The report distinguishes confirmed findings from findings that need review and s
 
 Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues and manually verify the review items. The [usage guide](docs/usage.md) includes a block for AGENTS.md or CLAUDE.md, configuration, reasoned ignores and CI exit codes.
 
+## Validation
+
+On December 30, 2026, all five tests passed on Windows with Node.js 26.15.1. Four self-made pages cover a healthy page, the five deliberately broken checks, a modal and blank output. Reproduce the fixture run with `npm test` after installation.
+
 ## Limits
 
 Audits sample a bounded part of the top document. Text drawn directly into canvas or WebGL requires manual inspection. The browser uses a fresh profile and filters common tracking requests, write requests and outbound navigation. Some page behavior may differ under this policy. Reports stay on disk. See the [security policy](SECURITY.md).
