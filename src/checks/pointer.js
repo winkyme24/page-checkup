@@ -35,7 +35,7 @@ export function hitControls({select, rect, onscreen, controlQuery, modal, eligib
 
 export default {
   id:'pointer',
-  async run({ inspect, capture, attach, page, add, note, restrictInteraction, targetChanged }) {
+  async run({ inspect, capture, attach, page, viewport, add, note, restrictInteraction, targetChanged }) {
     const first = await inspect(hitControls);
     await new Promise(resolve => setTimeout(resolve,450));
     const second = await inspect(hitControls);
@@ -68,10 +68,23 @@ export default {
     const available = second.controls.filter(item => item.points[0].reaches && !item.unstable);
     const safe = available.find(item => item.safe) ?? available.find(item => item.fragment);
     if (!safe) return;
+    const constraint = safe.fragment ? 'a[href="'+safe.fragment+'"]:not([target],[download],[ping])' : 'details > summary';
+    const locator = page.locator('css='+safe.location).and(page.locator('css='+constraint));
+    async function activate() {
+      const options = {timeout:1300};
+      try {
+        if (viewport.id === 'mobile') await locator.tap(options);
+        else await locator.click(options);
+        return true;
+      } catch {
+        note('partial','pointerProbeSkipped');
+        return false;
+      }
+    }
     if (safe.fragment) {
       const before = await inspect(() => ({hash:location.hash,x:scrollX,y:scrollY,href:location.href}));
       restrictInteraction();
-      await page.mouse.click(safe.points[0].x,safe.points[0].y);
+      if (!await activate()) return;
       await new Promise(resolve => setTimeout(resolve,220));
       if (targetChanged()) { note('partial','failed'); return; }
       const after = await inspect(() => ({hash:location.hash,x:scrollX,y:scrollY}));
@@ -88,7 +101,7 @@ export default {
     const open = await inspect((_,selector) => document.querySelector(selector)?.parentElement.open, safe.location);
     if (typeof open !== 'boolean') return;
     restrictInteraction();
-    await page.mouse.click(safe.points[0].x,safe.points[0].y);
+    if (!await activate()) return;
     await new Promise(resolve => setTimeout(resolve,180));
     if (targetChanged()) { note('partial','failed'); return; }
     const after = await inspect((_,selector) => document.querySelector(selector)?.parentElement.open, safe.location);
@@ -97,7 +110,7 @@ export default {
         fix:'clickFix', screenshot:await attach(await capture()), evidence:{ control:safe.name, openBefore:open, openAfter:after } });
     } else if (typeof after === 'boolean') {
       const current = (await inspect(hitControls)).controls.find(item => item.location === safe.location);
-      if (current?.points[0].reaches) await page.mouse.click(current.points[0].x,current.points[0].y);
+      if (current?.points[0].reaches && current.safe) await activate();
     }
   },
 };

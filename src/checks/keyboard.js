@@ -72,7 +72,8 @@ export default {
           if (targetChanged()) break;
           const state = await inspect(controls,true);
           if (state.location !== pendingSafe || !state.safe) break;
-          await page.keyboard.press(key);
+          const summary = page.locator('css='+state.location).and(page.locator('css=details > summary'));
+          await summary.press(key,{timeout:1300});
           activations++;
           await new Promise(resolve => setTimeout(resolve,180));
           if (targetChanged()) break;

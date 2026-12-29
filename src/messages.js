@@ -35,6 +35,7 @@ const words = {
   clickFix: ['Check the click handler, cancellations and the native disclosure behavior.','检查点击处理、事件取消和原生展开行为。'],
   pointerNote: ['Only visible onscreen controls were hit-tested. Actual clicks are limited to low-risk native disclosures or same-document fragment links.','仅对屏幕内的可见控件做命中测试。实际点击限于低风险的原生展开控件或页内锚点链接。'],
   fragmentProbe: ['A same-document fragment link was clicked. A canceled click may be intentional.','实际点击了页内锚点链接。取消点击可能是应用的预期行为。'],
+  pointerProbeSkipped: ['The browser could not safely activate the selected control.','浏览器无法安全地激活选定控件，已跳过此次操作。'],
   fragment: ['Fragment','锚点'],
   fragmentReached: ['Fragment reached or page scrolled','到达锚点或页面发生滚动'],
   modal: ['A modal is active or appeared during sampling. Background controls were excluded.','取样时存在或出现弹窗，已排除背景控件。'],
