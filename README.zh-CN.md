@@ -2,7 +2,15 @@
 
 # page-checkup 网页体检
 
-用 390 × 844（手机）和 1366 × 768（电脑）两种视口打开真实网页，在本地生成附截图、问题位置和修复建议的报告。
+给开发和测试网页的人用。page-checkup 用 Chromium 在手机和电脑宽度下打开网页，帮你找出访客可能看不清、点不到或无法用键盘操作的地方，并在本地报告中附上截图、元素位置和修复建议。
+
+可以配合 Lighthouse 的审计评分和 axe-core 的无障碍规则使用。page-checkup 专注于两种宽度下的实际交互和画面证据，也会在动画的多个时刻取样测文字对比度。[Lighthouse 无障碍评分](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/) · [在 Playwright 中使用 axe-core](https://playwright.dev/docs/accessibility-testing)
+
+按[安装说明](#安装和运行)装好依赖后，在仓库目录复制这条命令，就能检查自带的正常样本。
+
+~~~sh
+node bin/page-checkup.js fixtures/good --lang zh
+~~~
 
 ![用仓库内坏样本生成的 HTML 报告，记录了文字对比度不足的时刻](docs/images/report.png)
 
@@ -16,7 +24,7 @@ npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good --lang zh
 ```
 
-把 `fixtures/good` 换成构建后的文件夹或 HTTP(S) 网址。打开 `page-checkup-report/report.html`。同一目录还包含 JSON、Markdown 和证据 PNG。
+把 `fixtures/good` 换成构建后的文件夹或 HTTP(S) 网址。打开 `page-checkup-report/report.html`。同一目录还包含 JSON、Markdown 和证据 PNG。默认视口为手机 390 × 844、电脑 1366 × 768。
 
 macOS 和 Linux 尚未验证。
 
@@ -25,7 +33,7 @@ macOS 和 Linux 尚未验证。
 | 检查项 | 证据 | 自带坏样本 |
 | --- | --- | --- |
 | 文字对比度 | 多个时刻的真实字形和背景像素，包含叠在画面上的 DOM 文字。 | ![浅色文字叠在浅色画布帧上](docs/images/example-contrast.png) |
-| 手机横向溢出 | 文档宽度，以及可能把文档撑到溢出边缘的元素。 | ![地图图例超出手机右边缘](docs/images/example-overflow.png) |
+| 手机横向溢出 | 文档宽度，以及可能把页面撑出屏幕的元素。 | ![地图图例超出手机右边缘](docs/images/example-overflow.png) |
 | 点击操作 | 可重复的浏览器命中测试，以及少量低风险点击。 | ![上层元素挡住按钮点击](docs/images/example-pointer.png) |
 | 键盘操作 | Tab 导航、焦点画面对比，以及用回车和空格探测原生展开控件和获许可的本地自定义控件。 | ![有焦点的按钮缺少可见标记](docs/images/example-keyboard.png) |
 | 页面启动 | 浏览器异常、资源 404 和取样时的空白或单色画面。 | ![地图图钉资源缺失并返回 HTTP 404](docs/images/example-startup.png) |
@@ -56,7 +64,14 @@ macOS 和 Linux 尚未验证。
 
 ### 独立盲测
 
-Astra 用旧版 1280 × 800 电脑视口对提交 `461ffd1` 做了 32 页盲测。确诊 15/28，加提醒 25/28，确诊误报 0/15。当前修订版待独立复审。
+另一个 AI 模型以两种默认视口，对提交 `3193711` 做了独立盲测。原组包含 32 个计分页和 5 个用于验证中断与安全行为的页面。全新一组有 6 个带已知问题的页面和 6 个对照页。两组样本都小，结果仅反映这些页面上的表现。
+
+| 组别 | 页数 | 应报 | 确诊 | 仅提醒 | 未检出 | 确诊误报 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 原组 | 37 | 28 | 16 | 10 | 2 | 0/16 |
+| 全新 | 12 | 8 | 0 | 6 | 2 | 未见误报。确诊为 0，误报率不适用。 |
+
+两组均未出现额外的待核实误报。
 
 ### 真站
 
@@ -68,10 +83,6 @@ Astra 用旧版 1280 × 800 电脑视口对提交 `461ffd1` 做了 32 页盲测�
 
 检查限于主文档中有限的取样范围。直接画进 canvas 或 WebGL 的文字需要人工查看。浏览器使用干净的配置，并拦截常见统计请求、写入请求和向外导航。拦截策略可能影响部分网页行为。报告保留在本地。详见[安全说明](SECURITY.zh-CN.md)。
 
-## 同类工具
-
-[axe-core 与 Playwright](https://playwright.dev/docs/accessibility-testing)可以组合使用，覆盖标签、ARIA 等更广的无障碍规则。[Lighthouse](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/)将自动无障碍审计纳入页面评分。网页体检用 Playwright 做两种宽度的有限实测，再把取样画面和证据写入中英文报告。这些工具都有需要人工确认的情况。
-
 ## 以后打算做
 
 - 增加内嵌框架和 Shadow DOM 的覆盖。
@@ -81,5 +92,7 @@ Astra 用旧版 1280 × 800 电脑视口对提交 `461ffd1` 做了 32 页盲测�
 ## 参与和许可
 
 查看[参与贡献](CONTRIBUTING.zh-CN.md)、[添加检查](docs/checks.zh-CN.md)、[更新记录](CHANGELOG.zh-CN.md)和[第三方声明](docs/third-party.zh-CN.md)。[标志](docs/images/logo.svg) · [分享图](docs/images/social-preview.png)
+
+可在本地运行 `npm test`，也可查看 [GitHub Actions 测试配置](.github/workflows/ci.yml)。
 
 [![MIT 许可](docs/images/mit-badge.svg)](LICENSE)
