@@ -36,6 +36,8 @@ Place `page-checkup.config.json` in the working directory or select it with `--c
 
 The strongest contrast evidence comes from paired screenshots that isolate glyph and background pixels. When a pair has too much movement, the detector can estimate the background from nearby pixels in the original frame. Estimates only produce review items.
 
+The detector uses the 4.5:1 normal-text and 3:1 large-text thresholds as reference points. Review the intended text and background colors directly when making a formal conformance assessment. [WCAG 2.2 contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+
 ```json
 {
   "lang": "en",

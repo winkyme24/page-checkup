@@ -24,7 +24,7 @@ test('self-made bad page demonstrates the five checks', {timeout:115000}, async 
     ['missing','/missing-map.png','confirmed'], ['unresponsive',null,'confirmed'],
   ]) {
     assert(issues.some(item => item.code === code && (!location || item.location === location) &&
-      item.severity === severity), JSON.stringify(report,null,2));
+      item.severity === severity), 'Expected '+code+' '+(location ?? '')+' '+severity+'\n'+JSON.stringify(report,null,2));
   }
   assert.equal(exitCode(report),1);
   assert(report.durationMs < 120000);

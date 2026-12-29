@@ -7,7 +7,7 @@ function textRuns({select, rect, visible, onscreen}) {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent.trim().replace(/\s+/g, ' ');
     const el = node.parentElement;
-    if (!text || !el || el.closest('script,style,template,noscript,canvas,svg,textarea,select')) continue;
+    if (!text || !el || el.closest('script,style,template,noscript,canvas,svg,textarea,select,:disabled,[aria-disabled=true],[inert]')) continue;
     const bounds = rect(el);
     if (!visible(el,bounds) || !onscreen(bounds)) continue;
     const style = getComputedStyle(el);
