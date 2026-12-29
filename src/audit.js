@@ -161,7 +161,10 @@ export async function audit(target,config) {
   };
   try {
     const args = ['--disable-background-networking'];
-    if (process.platform==='win32') args.push('--enable-gpu');
+    if (process.platform==='win32') {
+      // LCD subpixel coverage differs across RGB channels and can make a recolored glyph look like background motion.
+      args.push('--enable-gpu', '--disable-lcd-text');
+    }
     browser = await chromium.launch({ channel:'chromium',chromiumSandbox:true,timeout:12000,
       ignoreDefaultArgs:config.allowSoftwareWebGL ? [] : ['--enable-unsafe-swiftshader'],
       args });
