@@ -52,8 +52,7 @@ export function score(name, report) {
   }
   scored.set(name, rows);
   assert(!Object.values(rows).some(row=>row.slice(3).some(Boolean)),
-    name+' unexpected findings or misses '+JSON.stringify(rows)+'
-'+JSON.stringify(report));
+    [name+' unexpected findings or misses '+JSON.stringify(rows),JSON.stringify(report)].join('\n'));
 }
 
 export function printScores() {
