@@ -42,7 +42,7 @@ On December 30, 2026, all six tests passed on Windows with Node.js 26.15.1. Five
 
 The English and Chinese quick-start commands also ran from separate fresh checkouts and generated reports.
 
-On the same date, a Windows live run covered 20 interactive 3D pages and three conventional pages. Twenty-two pages completed both widths on the first attempt. One desktop run was incomplete. The longest first attempt took 41.7 seconds, including report generation.
+On the same date, a Windows live run covered 20 interactive 3D pages and three conventional pages. All 23 completed both widths. One page needed a retry after an incomplete desktop run. The longest first attempt took 41.7 seconds, and the page that needed a retry took 65.7 seconds across both attempts. Times include report generation.
 
 Manual review matched all 32 confirmed findings to visible evidence, with 0 false positives out of 32. Nine additional review findings were also corroborated. Most findings came from a shared page component, so the counts describe occurrences within this sample. Recall remains unmeasured.
 
