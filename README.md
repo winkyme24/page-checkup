@@ -1,5 +1,7 @@
 [简体中文](README.zh-CN.md)
 
+[![Tests](https://github.com/winkyme24/page-checkup/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/winkyme24/page-checkup/actions/workflows/ci.yml)
+
 # page-checkup
 
 page-checkup helps web developers and QA testers find what visitors struggle to read, click or reach with a keyboard at phone and desktop widths. It opens the page in Chromium and saves screenshots, element locations and suggested fixes in a local report.
@@ -28,7 +30,7 @@ node bin/page-checkup.js fixtures/good
 
 Pass a built folder or an HTTP(S) URL in place of `fixtures/good`. Open `page-checkup-report/report.html`. The same folder holds JSON, Markdown and any evidence PNGs. The defaults are 390 × 844 for phones and 1366 × 768 for desktops.
 
-macOS and Linux have not been verified yet.
+On December 29, 2026 (UTC), all 11 bundled tests passed on GitHub Actions with Node.js 22.24.0 and Chromium on Ubuntu 22.04.5 LTS, macOS 26.7.3 (Arm64), and Windows Server 2025. [Test run](https://github.com/winkyme24/page-checkup/actions/runs/52637131140)
 
 ## What it checks
 
@@ -52,17 +54,18 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 
 Run `npm test` to reproduce the full per-check table. Each expected finding is matched by page, viewport, location and key where applicable. Loading and repeated-dialog tests are checked separately.
 
-On December 30, 2026, all 11 tests passed on Windows with Node.js 26.15.1. The table scores eight bundled pages.
-Both README quick starts also produced reports from newly cloned directories.
+On December 30, 2026, all 11 tests also passed locally on Windows with Node.js 26.15.1. Both README quick starts produced reports from newly cloned directories.
+
+The table shows eight bundled pages on Windows. The hosted Ubuntu run returned the same counts. On macOS, two of the four contrast hits needed review. Each system detected all 35 expected findings with zero false confirmed findings and zero extra review items.
 
 | Check | Expected | Confirmed hits | Review-only hits | Misses | False confirmed | Extra review |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Contrast | 4 | 2 | 2 | 0 | 0 | 0 |
+| Contrast | 4 | 4 | 0 | 0 | 0 | 0 |
 | Phone overflow | 1 | 1 | 0 | 0 | 0 | 0 |
 | Pointer | 8 | 4 | 4 | 0 | 0 | 0 |
 | Keyboard | 14 | 2 | 12 | 0 | 0 | 0 |
 | Startup | 8 | 4 | 4 | 0 | 0 | 0 |
-| Total | 35 | 13 | 22 | 0 | 0 | 0 |
+| Total | 35 | 15 | 20 | 0 | 0 | 0 |
 
 ### Independent blind test
 
