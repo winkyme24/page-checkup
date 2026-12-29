@@ -42,6 +42,18 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 
 Run `npm test` to reproduce the full per-check table. Each expected finding is matched by page, viewport, location and key where applicable. Loading and repeated-dialog tests are checked separately.
 
+On December 30, 2026, all 11 tests passed on Windows with Node.js 26.15.1. The table scores eight bundled pages.
+Both README quick starts also produced reports from newly cloned directories.
+
+| Check | Expected | Confirmed hits | Review-only hits | Misses | False confirmed | Extra review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Contrast | 4 | 2 | 2 | 0 | 0 | 0 |
+| Phone overflow | 1 | 1 | 0 | 0 | 0 | 0 |
+| Pointer | 8 | 4 | 4 | 0 | 0 | 0 |
+| Keyboard | 14 | 2 | 12 | 0 | 0 | 0 |
+| Startup | 8 | 4 | 4 | 0 | 0 | 0 |
+| Total | 35 | 13 | 22 | 0 | 0 | 0 |
+
 ### Independent blind test
 
 Astra tested commit `461ffd1` at the previous 1280 × 800 desktop size on 32 pages. The tool confirmed 15/28 expected findings and reached 25/28 when review items were included. There were 0 false positives among 15 confirmed findings. Independent retesting of the current revision is pending.
@@ -49,6 +61,8 @@ Astra tested commit `461ffd1` at the previous 1280 × 800 desktop size on 32 pag
 ### Live pages
 
 The benchmark uses 20 interactive 3D pages and three conventional pages on Windows. To repeat the method, run the CLI with default configuration on authorized URLs, then review the images and evidence for each flagged location. The exact site sample and evidence are private. This method measures only the inspected sample.
+
+The 1366 × 768 rerun completed both widths on all 23 pages on the first attempt. The longest page took 31.8 seconds including report generation. It reproduced 41 earlier findings from two root causes and surfaced two additional contrast review items from the same contrast root cause. The 43 findings comprise 32 confirmed and 11 review items. All confirmed items were manually corroborated and concern repeated focus obstruction by a shared component. The other root cause is a language link over variable scenery with locally low contrast.
 
 ## Limits
 

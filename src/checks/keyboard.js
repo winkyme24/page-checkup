@@ -97,12 +97,12 @@ export default {
         previousFrame = after;
         if (unchanged(before,after,focused.rectangle)) {
           const later = focused.blocker ? await active() : null;
-        const covered = later?.location === focused.location && later.blocker === focused.blocker &&
-          later.scrollX === focused.scrollX && later.scrollY === focused.scrollY;
-        add({ code:covered ? 'focusCovered' : 'focusMissing', severity:covered ? 'confirmed' : 'review',
-          location:focused.location, rectangle:focused.rectangle, fix:covered ? 'focusCoveredFix' : 'focusFix',
-          screenshot:await attach(after), evidence:{ control:focused.name, tabStep:index+1,
-            beforeScreenshot:await attach(before), comparedPaddingPx:10, blocker:covered ? focused.blocker : undefined } });
+          const covered = later?.location === focused.location && later.blocker === focused.blocker &&
+            later.scrollX === focused.scrollX && later.scrollY === focused.scrollY;
+          add({ code:covered ? 'focusCovered' : 'focusMissing', severity:covered ? 'confirmed' : 'review',
+            location:focused.location, rectangle:focused.rectangle, fix:covered ? 'focusCoveredFix' : 'focusFix',
+            screenshot:await attach(after), evidence:{ control:focused.name, tabStep:index+1,
+              beforeScreenshot:await attach(before), comparedPaddingPx:10, blocker:covered ? focused.blocker : undefined } });
         }
       }
       const customProbe = pending.get(focused.location);
