@@ -8,7 +8,7 @@ Audit a real web page at phone and desktop widths and get a local report with sc
 
 ## Install and run
 
-Use Node.js 22 or later. Clone this repository, open its folder and run:
+Run these three commands from a clone of the repository with Node.js 22 or later.
 
 ```sh
 npm ci
@@ -38,9 +38,15 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 
 ## Validation
 
-On December 30, 2026, all five tests passed on Windows with Node.js 26.15.1. Four self-made pages cover a healthy page, the five deliberately broken checks, a modal and blank output. Reproduce the fixture run with `npm test` after installation.
+On December 30, 2026, all six tests passed on Windows with Node.js 26.15.1. Five self-made pages cover a healthy page, the five deliberately broken checks, a modal, blank output and a focused button behind an opaque notice. Reproduce the fixture run with `npm test` after installation.
 
 The English and Chinese quick-start commands also ran from separate fresh checkouts and generated reports.
+
+On the same date, a Windows live run covered 20 interactive 3D pages and three conventional pages. Twenty-two pages completed both widths on the first attempt. One desktop run was incomplete. The longest first attempt took 41.7 seconds, including report generation.
+
+Manual review matched all 32 confirmed findings to visible evidence, with 0 false positives out of 32. Nine additional review findings were also corroborated. Most findings came from a shared page component, so the counts describe occurrences within this sample. Recall remains unmeasured.
+
+To repeat the method, run the CLI with default configuration on authorized URLs. Review both widths, compare each confirmed finding to its screenshot and browser evidence, and divide the number of false positives by the number of confirmed findings. The exact fixture set ships with the repository. The live target list and site-specific evidence are kept privately.
 
 ## Limits
 

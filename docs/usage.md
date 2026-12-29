@@ -2,7 +2,7 @@
 
 # Use page-checkup
 
-Install [Node.js](https://nodejs.org/) 22 or later. In the repository, run:
+Install [Node.js](https://nodejs.org/) 22 or later and run these commands in the repository directory.
 
 ```sh
 npm ci

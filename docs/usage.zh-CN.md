@@ -2,7 +2,7 @@
 
 # 使用网页体检
 
-安装 [Node.js](https://nodejs.org/) 22 或更新版本，然后在仓库目录执行：
+安装 [Node.js](https://nodejs.org/) 22 或更新版本，然后在仓库目录执行下面三条命令。
 
 ```sh
 npm ci
