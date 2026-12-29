@@ -16,9 +16,11 @@ node bin/page-checkup.js fixtures/good
 
 ## Install and run
 
-Run these three commands from a clone of the repository with Node.js 22 or later.
+Requires Node.js 22 or later.
 
 ```sh
+git clone https://github.com/winkyme24/page-checkup.git
+cd page-checkup
 npm ci
 npx playwright install chromium --no-shell
 node bin/page-checkup.js fixtures/good
@@ -77,7 +79,7 @@ Neither group produced extra review-only false positives.
 
 The benchmark uses 20 interactive 3D pages and three conventional pages on Windows. To repeat the method, run the CLI with default configuration on authorized URLs, then review the images and evidence for each flagged location. The exact site sample and evidence are private. This method measures only the inspected sample.
 
-The 1366 × 768 rerun completed both widths on all 23 pages on the first attempt. The longest page took 31.8 seconds including report generation. It reproduced 41 earlier findings from two root causes and surfaced two additional contrast review items from the same contrast root cause. The 43 findings comprise 32 confirmed and 11 review items. All confirmed items were manually corroborated and concern repeated focus obstruction by a shared component. The other root cause is a language link over variable scenery with locally low contrast.
+The 1366 × 768 rerun completed both widths on all 23 pages on the first attempt. The longest page took 31.8 seconds including report generation. It reproduced 41 earlier findings from two root causes and surfaced two additional contrast review items from the same contrast root cause. The 43 findings comprise 32 confirmed and 11 review items. An AI reviewer inspected the evidence for every confirmed item. They all concern repeated focus obstruction by a shared component. The other root cause is a language link over variable scenery with locally low contrast.
 
 ## Limits
 
