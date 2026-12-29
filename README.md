@@ -38,6 +38,18 @@ Pass the assistant the JSON and screenshots, then ask it to fix confirmed issues
 
 Audits sample a bounded part of the top document. Text drawn directly into canvas or WebGL requires manual inspection. The browser uses a fresh profile and filters common tracking requests, write requests and outbound navigation. Some page behavior may differ under this policy. Reports stay on disk. See the [security policy](SECURITY.md).
 
+## Related tools
+
+[axe-core with Playwright](https://playwright.dev/docs/accessibility-testing) has a broader accessibility ruleset, including labels and ARIA. [Lighthouse](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/) includes automated accessibility audits in its page scores. This tool uses Playwright for a narrow two-viewport walkthrough and pairs sampled visual evidence with localized reports. Each tool leaves cases for manual checking.
+
+## Planned
+
+- Expand coverage into frames and shadow roots.
+- Sample more scroll positions and allow explicit walkthroughs for trusted applications.
+- Improve contrast coverage for text over rapidly changing frames.
+
 ## Contribute
 
-See [contributing](CONTRIBUTING.md), [add a check](docs/checks.md) and the [changelog](CHANGELOG.md). Distributed under the [MIT license](LICENSE). Playwright is Apache-2.0 licensed and pngjs is MIT licensed.
+See [contributing](CONTRIBUTING.md), [add a check](docs/checks.md) and the [changelog](CHANGELOG.md). Playwright is Apache-2.0 licensed and pngjs is MIT licensed. [Project mark](docs/images/logo.svg) · [Social preview](docs/images/social-preview.png)
+
+[![MIT license](docs/images/mit-badge.svg)](LICENSE)

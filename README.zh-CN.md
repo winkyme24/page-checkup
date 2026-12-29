@@ -38,6 +38,18 @@ macOS 和 Linux 尚未验证。
 
 检查限于主文档中有限的取样范围。直接画进 canvas 或 WebGL 的文字需要人工查看。浏览器使用干净的配置，并拦截常见统计请求、写入请求和向外导航。拦截策略可能影响部分网页行为。报告保留在本地。详见[安全说明](SECURITY.zh-CN.md)。
 
+## 同类工具
+
+[axe-core 与 Playwright](https://playwright.dev/docs/accessibility-testing)可以组合使用，覆盖标签、ARIA 等更广的无障碍规则。[Lighthouse](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/)将自动无障碍审计纳入页面评分。网页体检用 Playwright 做两种宽度的有限实测，再把取样画面和证据写入中英文报告。这些工具都有需要人工确认的情况。
+
+## 以后打算做
+
+- 增加内嵌框架和 Shadow DOM 的覆盖。
+- 增加滚动取样位置，让可信应用可以配置明确的操作流程。
+- 改善快速变化画面上的文字对比度取样。
+
 ## 参与和许可
 
-查看[参与贡献](CONTRIBUTING.zh-CN.md)、[添加检查](docs/checks.zh-CN.md)和[更新记录](CHANGELOG.zh-CN.md)。项目使用 [MIT 许可](LICENSE)。Playwright 使用 Apache-2.0，pngjs 使用 MIT。
+查看[参与贡献](CONTRIBUTING.zh-CN.md)、[添加检查](docs/checks.zh-CN.md)和[更新记录](CHANGELOG.zh-CN.md)。Playwright 使用 Apache-2.0，pngjs 使用 MIT。[标志](docs/images/logo.svg) · [分享图](docs/images/social-preview.png)
+
+[![MIT 许可](docs/images/mit-badge.svg)](LICENSE)

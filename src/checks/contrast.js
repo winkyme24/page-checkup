@@ -38,6 +38,40 @@ function textRuns({select, rect, visible, onscreen}) {
 }
 
 const marker = [255, 0, 241];
+const directions = [[-1,0],[1,0],[0,-1],[0,1]];
+
+function percentileSummary(scores) {
+  scores.sort((a,b) => a-b);
+  return { low:scores[Math.floor(scores.length * 0.2)], typical:scores[Math.floor(scores.length * 0.75)],
+    count:scores.length };
+}
+
+function nearbyRatio(image, mask, area, foreground) {
+  const scores = [];
+  for (let y = area.top; y < area.bottom; y += 2) {
+    for (let x = area.left; x < area.right; x += 2) {
+      const i = pixelIndex(image,x,y);
+      if (distance(mask.data,i,marker,0) > 14 || distance(image.data,i,foreground,0) > 10) continue;
+      const adjacent = [];
+      for (const [dx,dy] of directions) {
+        for (let offset = 3; offset <= 7; offset++) {
+          const nx=x+dx*offset, ny=y+dy*offset;
+          if (nx < area.left || ny < area.top || nx >= area.right || ny >= area.bottom) break;
+          const j = pixelIndex(image,nx,ny);
+          if (distance(mask.data,j,marker,0) > 90 && distance(image.data,j,foreground,0) >= 18) {
+            adjacent.push(j);
+            break;
+          }
+        }
+      }
+      if (adjacent.length < 3 || adjacent.some(j => distance(image.data,j,image.data,adjacent[0]) > 14)) continue;
+      scores.push(Math.max(...adjacent.map(j => ratio(image.data,i,image.data,j))));
+    }
+  }
+  if (scores.length < 8) return null;
+  return { ...percentileSummary(scores), method:'nearby', actualPixels:scores.length };
+}
+
 function lineRatio(a,b,mask,c, run, line) {
   const area = region(a,line);
   const scores = [];
@@ -61,11 +95,9 @@ function lineRatio(a,b,mask,c, run, line) {
       scores.push(ratio(a.data,i,b.data));
     }
   }
-  if (moved > Math.max(5, backgroundPixels * 0.09)) return null;
+  if (moved > Math.max(5, backgroundPixels * 0.09)) return nearbyRatio(a,mask,area,fg);
   if (scores.length < 4 || scores.length < maskPixels * 0.65) return null;
-  scores.sort((a,b) => a-b);
-  return { low:scores[Math.floor(scores.length * 0.2)], typical:scores[Math.floor(scores.length * 0.75)],
-    count:scores.length, actualPixels };
+  return { ...percentileSummary(scores), method:'paired', actualPixels };
 }
 
 export default {
@@ -101,7 +133,8 @@ export default {
           if (!sample) continue;
           measured.add(run.location);
           if (sample.low >= run.required - 0.10) continue;
-          const severity = sample.typical < run.required - 0.20 ? 'confirmed' : 'review';
+          if (sample.method === 'nearby' && sample.typical >= run.required * 0.82) continue;
+          const severity = sample.method === 'paired' && sample.typical < run.required - 0.20 ? 'confirmed' : 'review';
           const previous = worst.get(run.location);
           if (previous && (previous.severity === severity ? previous.low <= sample.low : previous.severity === 'confirmed')) continue;
           frameName ??= await attach(original);
@@ -109,7 +142,7 @@ export default {
             code:'contrastLow', fix:'contrastFix', low:sample.low, evidence:{
               text:run.text, ratio:Number(sample.low.toFixed(2)), upperSampleRatio:Number(sample.typical.toFixed(2)),
               requiredRatio:run.required, sampleMs:elapsed, glyphPixels:sample.count,
-              visuallyDifferentPixels:sample.actualPixels,
+              visuallyDifferentPixels:sample.actualPixels, backgroundMethod:sample.method,
             } });
         }
       }

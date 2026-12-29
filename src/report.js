@@ -14,7 +14,9 @@ const validName = name => /^evidence-\d{3,}\.png$/.test(name);
 function localizedEvidence(lang,value) {
   if (Array.isArray(value)) return value.map(item => localizedEvidence(lang,item));
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key,item]) => [message(lang,key),localizedEvidence(lang,item)]));
+  return Object.fromEntries(Object.entries(value).map(([key,item]) => [
+    message(lang,key), key === 'backgroundMethod' ? message(lang,item) : localizedEvidence(lang,item),
+  ]));
 }
 
 function reportMarkdown(report) {

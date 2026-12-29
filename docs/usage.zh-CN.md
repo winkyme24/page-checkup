@@ -34,6 +34,8 @@ node bin/page-checkup.js fixtures/good --lang zh --out checkup-zh
 
 可把 `page-checkup.config.json` 放在当前目录，或用 `--config path/to/file.json` 指定。命令行的语言设置优先于配置文件。默认四个对比度取样时刻从本轮取样开始计算，证据会记录实际截图时间。
 
+确定对比度问题主要靠配对截图，分别取到字形和背景像素。如果两张截图之间的运动过多，检查会尝试用原始画面的邻近像素估算背景。估算结果只会列为待人工复核。
+
 ```json
 {
   "lang": "zh",

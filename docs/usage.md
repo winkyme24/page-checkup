@@ -34,6 +34,8 @@ A confirmed finding has direct evidence, such as a same-origin resource returnin
 
 Place `page-checkup.config.json` in the working directory or select it with `--config path/to/file.json`. The CLI language takes precedence over the file. The four default contrast sample offsets are relative to the start of sampling. Evidence records the actual offset of each reported frame.
 
+The strongest contrast evidence comes from paired screenshots that isolate glyph and background pixels. When a pair has too much movement, the detector can estimate the background from nearby pixels in the original frame. Estimates only produce review items.
+
 ```json
 {
   "lang": "en",
